@@ -9,6 +9,9 @@
 
 9. Gör det möjligt att starta och använda appen offline efter första besöket, exempelvis med en service worker. Testa även att uppdateringar och hemskärmsläge fungerar på mobil.
 
+10. skippa single file kravet. bryt ut css och js till egna filer. mappsturktur för bilder och resurser. Strukturera upp koden lite bättre.
+
+
 
 ## Changelog (Features)
 
