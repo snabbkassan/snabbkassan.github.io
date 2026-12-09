@@ -12,7 +12,7 @@ Snabbkassan är en enkel, mobilanpassad kiosk-kassa för föreningar, lag och sk
 ## Befintlig data och funktionalitet
 
 - Sortimentet lagras per webbläsare och enhet i `localStorage` under `snabbkassan_sortiment_v1`. Befintliga sparade listor ersätts inte när standardprodukterna ändras. Den pågående beställningen sparas inte vid omladdning.
-- `Avsluta köp` sparar avslutade köp under `snabbkassan_forsaljning_v1` innan beställningen rensas; tomma köp sparas inte. Om lagring misslyckas behålls beställningen. Försäljningen visas inte ännu. `Rensa` kastar bara bort den pågående beställningen.
+- `Avsluta köp` sparar avslutade köp under `snabbkassan_forsaljning_v1` innan beställningen rensas; tomma köp sparas inte. Om lagring misslyckas behålls beställningen. Försäljningsdialogen visar totalsumma, summerar varor efter namn och kan nollställa försäljningen efter bekräftelse. `Rensa` kastar bara bort den pågående beställningen.
 - Delningslänkar och QR-koder innehåller en ögonblicksbild av sortimentet i URL-hashen, inte en synkroniserad lista. Kategorier kodas som siffror; bevara kompatibilitet med äldre länkar med kategorinamn eller utan kategori. Produktordningen är listans ordning. Information i en delad länk kan läsas av den som får länken.
 - Produkter utan kategori behandlas som Övrigt. Vid gruppering är ordningen Snacks, Dricka, Övrigt; sortering inom kategorierna ska sparas och följa med vid delning.
 - Rensning av sortiment kräver bekräftelse och knappen har en tre sekunders nedräkning. Den tar bort alla produkter och rensar den pågående beställningen, men påverkar inte sparad försäljning.

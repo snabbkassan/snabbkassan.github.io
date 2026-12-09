@@ -188,6 +188,20 @@
 
     .btn-tool[hidden] { display: none; }
 
+    @media (min-width: 661px) {
+      .toolbar-actions { flex-wrap: nowrap; flex-shrink: 0; }
+      .toolbar-actions .btn-tool { padding-left: 7px; padding-right: 7px; font-size: 0.8rem; white-space: nowrap; }
+    }
+
+    @media (max-width: 660px) {
+      .btn-tool .compact-label { display: none; }
+      .btn-tool.compact-icon { justify-content: center; min-width: 36px; padding: 7px; }
+    }
+
+    @media (max-width: 380px) {
+      .toolbar-actions .btn-tool { font-size: 0.75rem; padding-left: 7px; padding-right: 7px; }
+    }
+
     .btn-tool-add {
       background: #111827;
       border-color: #111827;
@@ -471,6 +485,26 @@
       justify-content: space-between;
       gap: 8px;
     }
+
+    dialog.sales-dialog { background: #111827; color: #fff; }
+    .sales-dialog .dialog-text { color: #d1d5db; }
+    .sales-dialog .btn-close-x, .sales-dialog .btn-ghost { background: #374151; color: #fff; }
+    .sales-total { background: #1f2937; border: 1px solid #374151; border-radius: 12px; padding: 14px; }
+    .sales-total-label { display: block; color: #9ca3af; font-size: 0.85rem; font-weight: 700; }
+    .sales-total-value { display: block; color: #86efac; font-size: 1.6rem; font-weight: 800; }
+    .sales-list { display: flex; flex-direction: column; gap: 8px; max-height: 35dvh; overflow-y: auto; }
+    .sales-item { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid #374151; padding: 8px 0; font-size: 0.92rem; }
+    .sales-item-name { min-width: 0; overflow-wrap: anywhere; }
+    .sales-item-amount { white-space: nowrap; font-weight: 700; }
+    .sales-dialog .sales-actions { justify-content: space-between; align-items: center; }
+    .sales-reset { border: 0; background: transparent; color: #d1d5db; padding: 10px 0; font-size: 0.85rem; text-decoration: underline; cursor: pointer; }
+    .confetti-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .confetti-piece { position: absolute; top: -12px; width: 7px; height: 11px; border-radius: 2px; animation: confetti-fall 1.4s ease-in forwards; }
+    @keyframes confetti-fall {
+      from { transform: translate(0, 0) rotate(var(--start-rotation)); opacity: 1; }
+      to { transform: translate(var(--drift), 220px) rotate(var(--end-rotation)); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { .confetti-piece { animation: none; display: none; } }
 
     .footer-actions {
       margin-top: 16px;
@@ -889,8 +923,9 @@
     <div class="toolbar">
       <h1 class="page-title">Sortiment</h1>
       <div class="toolbar-actions">
-        <button type="button" class="btn-tool" id="open-share-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg>Dela lista</button>
-        <button type="button" class="btn-tool" id="install-app-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Spara som app</button>
+        <button type="button" class="btn-tool compact-icon" id="open-sales-btn" aria-label="Försäljning" title="Försäljning"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 16v-4m5 4V8m5 8V5"/></svg><span class="compact-label">Försäljning</span></button>
+        <button type="button" class="btn-tool compact-icon" id="open-share-btn" aria-label="Dela lista" title="Dela lista"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></svg><span class="compact-label">Dela lista</span></button>
+        <button type="button" class="btn-tool compact-icon" id="install-app-btn" aria-label="Spara som app" title="Spara som app"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span class="compact-label">Spara som app</span></button>
         <button type="button" class="btn-tool" id="toggle-edit-btn" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Redigera</span></button>
         <button type="button" class="btn-tool btn-tool-add" id="open-add-btn">+ Lägg till produkt</button>
       </div>
@@ -925,6 +960,26 @@
     <p class="local-info">Snabbkassan är lokal och molnfri. Helt utan konton och obegripliga personuppgiftspolicys. <button type="button" id="open-about-btn" aria-haspopup="dialog">Läs mer här</button>.</p>
   </main>
   <div class="status-toast" id="status-toast" role="status" hidden></div>
+
+  <dialog class="sales-dialog" id="sales-dialog" closedby="any" aria-labelledby="sales-title">
+    <div class="dialog-panel">
+      <div class="dialog-header">
+        <h1 class="dialog-title" id="sales-title">Total försäljning</h1>
+        <button type="button" class="btn-close-x" id="close-sales-x" aria-label="Stäng">✕</button>
+      </div>
+      <div class="sales-total">
+        <span class="sales-total-label">Avslutade köp på den här enheten</span>
+        <span class="sales-total-value" id="sales-total">0 kr</span>
+        <span id="sales-count"></span>
+      </div>
+      <div class="sales-list" id="sales-list" aria-label="Försäljning per produkt"></div>
+      <p class="dialog-text" id="sales-error" role="alert" hidden></p>
+      <div class="dialog-actions sales-actions">
+        <button type="button" class="sales-reset" id="reset-sales-btn">Nollställ</button>
+        <button type="button" class="btn btn-ghost" id="close-sales-btn" autofocus>Stäng</button>
+      </div>
+    </div>
+  </dialog>
 
   <!-- Dialog: Lägg till vara -->
   <dialog id="add-item-dialog" closedby="any" aria-labelledby="add-item-title">
@@ -1260,6 +1315,110 @@
         const rounded = Math.round(value * 100) / 100;
         return (Number.isInteger(rounded) ? String(rounded) : String(rounded).replace(".", ",")) + " kr";
       }
+
+      function summarizeSales(sales) {
+        if (!Array.isArray(sales)) throw new Error("Ogiltig försäljningslista");
+        const products = new Map();
+        let totalCents = 0;
+        let quantity = 0;
+        for (const sale of sales) {
+          if (!sale || !Array.isArray(sale.items) || !Number.isFinite(sale.total) || sale.total < 0) throw new Error("Ogiltigt köp");
+          totalCents += Math.round(sale.total * 100);
+          for (const item of sale.items) {
+            if (!item || typeof item.name !== "string" || !Number.isInteger(item.qty) || item.qty <= 0 || !Number.isFinite(item.price) || item.price < 0) throw new Error("Ogiltig produkt");
+            const product = products.get(item.name) || { name: item.name, quantity: 0, totalCents: 0 };
+            product.quantity += item.qty;
+            product.totalCents += Math.round(item.price * 100) * item.qty;
+            quantity += item.qty;
+            products.set(item.name, product);
+          }
+        }
+        return { totalCents, quantity, products: [...products.values()] };
+      }
+
+      function openSalesDialog() {
+        const list = document.getElementById("sales-list");
+        const total = document.getElementById("sales-total");
+        const count = document.getElementById("sales-count");
+        const error = document.getElementById("sales-error");
+        const totalBox = total.parentElement;
+        list.replaceChildren();
+        error.hidden = true;
+        totalBox.hidden = false;
+        try {
+          const raw = localStorage.getItem(SALES_STORAGE_KEY);
+          const summary = summarizeSales(raw === null ? [] : JSON.parse(raw));
+          total.textContent = formatKr(summary.totalCents / 100);
+          count.textContent = `${summary.quantity} ${summary.quantity === 1 ? "vara" : "varor"}`;
+          if (!summary.products.length) {
+            const empty = document.createElement("p");
+            empty.className = "dialog-text";
+            empty.textContent = "Inga avslutade köp ännu.";
+            list.append(empty);
+          }
+          for (const product of summary.products) {
+            const row = document.createElement("div");
+            row.className = "sales-item";
+            const label = document.createElement("span");
+            label.className = "sales-item-name";
+            label.textContent = `${product.quantity} × ${product.name}`;
+            const amount = document.createElement("span");
+            amount.className = "sales-item-amount";
+            amount.textContent = formatKr(product.totalCents / 100);
+            row.append(label, amount);
+            list.append(row);
+          }
+        } catch (e) {
+          totalBox.hidden = true;
+          error.textContent = "Kunde inte läsa försäljningen på den här enheten.";
+          error.hidden = false;
+        }
+        const dialog = document.getElementById("sales-dialog");
+        if (!dialog.open) {
+          dialog.showModal();
+          if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            const layer = document.createElement("div");
+            layer.className = "confetti-layer";
+            layer.setAttribute("aria-hidden", "true");
+            const colors = ["#86efac", "#facc15", "#60a5fa", "#f9a8d4"];
+            for (let i = 0; i < 16; i++) {
+              const piece = document.createElement("span");
+              piece.className = "confetti-piece";
+              piece.style.left = `${5 + Math.random() * 90}%`;
+              piece.style.backgroundColor = colors[i % colors.length];
+              piece.style.animationDelay = `${Math.random() * 600}ms`;
+              piece.style.animationDuration = `${1100 + Math.random() * 700}ms`;
+              piece.style.setProperty("--drift", `${Math.random() * 80 - 40}px`);
+              piece.style.setProperty("--start-rotation", `${Math.random() * 180}deg`);
+              piece.style.setProperty("--end-rotation", `${360 + Math.random() * 360}deg`);
+              layer.append(piece);
+            }
+            dialog.append(layer);
+            setTimeout(() => layer.remove(), 2400);
+          }
+        }
+      }
+
+      document.getElementById("open-sales-btn").addEventListener("click", openSalesDialog);
+      document.getElementById("close-sales-x").addEventListener("click", () => document.getElementById("sales-dialog").close());
+      document.getElementById("close-sales-btn").addEventListener("click", () => document.getElementById("sales-dialog").close());
+      document.getElementById("reset-sales-btn").addEventListener("click", () => {
+        openConfirm({
+          title: "Är du säker?",
+          message: "Vill du nollställa alla sparade köp på den här enheten? Det kan inte ångras.",
+          cancelText: "Avbryt",
+          okText: "Nollställ",
+          okDanger: true,
+          onConfirm: () => {
+            try {
+              localStorage.removeItem(SALES_STORAGE_KEY);
+              openSalesDialog();
+            } catch (e) {
+              alert("Kunde inte nollställa försäljningen på den här enheten.");
+            }
+          }
+        });
+      });
 
       function moveItem(item, category, beforeItem) {
         const oldCategory = item.category || "ovrigt";

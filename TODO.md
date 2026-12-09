@@ -1,8 +1,6 @@
 # TODO: Snabbkassan
 
 ## TODO
-5. Visa totalsumman för försäljningen på den här enheten och lägg till en diskret knapp för att rensa den. Avslutade köp sparas redan lokalt via **Avsluta köp**.
-
 6. Skapa URL snabbkassan.se. Lägg till SEO. Går det att ha enkel tracking bara för att se antal besökare?
 
 8. Utöka med ett läge för poängräkning. Om man vill använda listan för att exmepelvis lägga till personer och istället räkna poäng. Detta ska vara ett mode man i så fall får slå på. Kanske till och med blir en undersida så de inte blandas ihop.
@@ -20,6 +18,7 @@
 ## Changelog (Features)
 
 ### Senaste ändringar
+- [x] **Försäljning:** Visa totalsumma och antal och summa per produkt för avslutade köp på den här enheten. Summeringen kan nollställas efter bekräftelse.
 - [x] **Delning:** Kortare länkar med sifferkoder för kategorier, stöd för äldre länkar och separat knapp för enhetens delningsfunktion där den är tillgänglig.
 - [x] **Redigering på mobil:** Dragning sker via handtaget, toppbannern visar produktantal och knappen **Spara sortiment**, och **Rensa sortiment** tar bort alla produkter efter bekräftelse.
 - [x] **Logotyp och favicon:** En kassasymbol med blixt används som favicon och appikon.
@@ -27,7 +26,7 @@
 - [x] **Produktkategorier:** Välj Snack, Dricka, Övrigt eller ingen kategori. Sortimentet grupperas vid behov och kategorierna följer med i sparade och delade listor.
 - [x] **Sortering:** Dra och släpp varor i redigeringsläget, även mellan kategorier. Ordningen sparas och följer med vid delning.
 - [x] **Redigeringsläge:** Ändra pris genom att trycka på det, lägg till produkter i en vald kategori och använd tydligare ikoner för redigering och delning.
-- [x] **Avsluta köp:** **Avsluta köp** sparar varor, antal och summa lokalt och rensar sedan beställningen. **Rensa** kastar bort den utan att spara. Visning och rensning av försäljning återstår under TODO 5.
+- [x] **Avsluta köp:** **Avsluta köp** sparar varor, antal och summa lokalt och rensar sedan beställningen. **Rensa** kastar bort den utan att spara.
 
 ### 1. Färre startprodukter & hantering av eget sortiment
 - [x] **Minska startlistan till 2–3 exempelprodukter** (t.ex. `Korv med bröd` 20 kr, `Kaffe` 20 kr, `Läsk` 15 kr) så att appen känns ren och redo att anpassas för vilken kiosk som helst.
