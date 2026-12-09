@@ -7,7 +7,26 @@ Utveckla den bifogade `index.html` till en komplett, mobilanpassad kiosk-kassa s
 
 ---
 
-## Att göra (Features)
+## TODO
+1. Förklaringstext när man starta appen eller på annat lämpligt ställe "om"? Som förklarar att ingen data sparas i något moln, därvar fungerar inte sync mellan enheter. Men å andra sidan finns inga risker eller databehandling. Inga konton eller lösenord.
+
+2. Lägg till typ på produkt. Så dricka kan listas separat från övrigt.
+
+3. Möjlighet att ändra sortering av sortimentet. Sätt en sort order. Eller kanske drag and drop när man är i redigera läget.
+
+4. GUI. Byt ut textbox för att ändra pris direkt. När man är i editläget så kan man klicka på priset för att ändra bara. Lägg till en pen-ikon på redigera knapp. Och den delningsikon på Dela-knapp.
+
+5. Istället för rensa - klicka på typ "Betalat och klar". Och då spara den undan till en totalsummering. Längst ner på lämpligt ställe kan en totalsumma visas (dock blir det ju bara din summa på din enhet). En rensa knapp kanske också ska finnas kvar på ett diskret ställe för att bara kasta bort ett köp. Det behövs också en diskret knapp för att rensa totalsumman.
+
+6. Skapa URL snabbkassan.se. Lägg till SEO. Går det att ha enkel tracking bara för att se antal besökare?
+
+7. Lägg till logotyp och favicon.
+
+8. Utöka med ett läge för poängräkning. Om man vill använda listan för att exmepelvis lägga till personer och istället räkna poäng. Detta ska vara ett mode man i så fall får slå på. Kanske till och med blir en undersida så de inte blandas ihop.
+
+
+
+## Changelog (Features)
 
 ### 1. Färre startprodukter & hantering av eget sortiment
 - [x] **Minska startlistan till 2–3 exempelprodukter** (t.ex. `Korv med bröd` 20 kr, `Kaffe` 20 kr, `Festis` 10 kr) så att appen känns ren och redo att anpassas för vilken kiosk som helst.
