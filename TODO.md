@@ -1,11 +1,4 @@
-# TODO: Kiosk Kassa (Single-File Web App för GitHub Pages)
-
-## Mål & Arkitektur
-Utveckla den bifogade `index.html` till en komplett, mobilanpassad kiosk-kassa som andra föreningar, lag och skolklasser kan använda direkt.
-- **Arkitektur:** Appen ska vara enkel att hosta på GitHub Pages och fungera offline efter första besöket, utan byggsteg om det är praktiskt möjligt. Flera filer får användas.
-- Behåll det snabba kassaflödet: klick på varukort = `+1`, automatisk `−`-knapp när antal > 0, sticky summering högst upp och kvittosammanfattning längst ner. Priser kan ändras i redigeringsläget.
-
----
+# TODO: Snabbkassan
 
 ## TODO
 5. Visa totalsumman för försäljningen på den här enheten och lägg till en diskret knapp för att rensa den. Avslutade köp sparas redan lokalt via **Betalad och klar!**
@@ -14,6 +7,7 @@ Utveckla den bifogade `index.html` till en komplett, mobilanpassad kiosk-kassa s
 
 8. Utöka med ett läge för poängräkning. Om man vill använda listan för att exmepelvis lägga till personer och istället räkna poäng. Detta ska vara ett mode man i så fall får slå på. Kanske till och med blir en undersida så de inte blandas ihop.
 
+9. Gör det möjligt att starta och använda appen offline efter första besöket, exempelvis med en service worker. Testa även att uppdateringar och hemskärmsläge fungerar på mobil.
 
 
 ## Changelog (Features)
@@ -28,7 +22,7 @@ Utveckla den bifogade `index.html` till en komplett, mobilanpassad kiosk-kassa s
 
 ### 1. Färre startprodukter & hantering av eget sortiment
 - [x] **Minska startlistan till 2–3 exempelprodukter** (t.ex. `Korv med bröd` 20 kr, `Kaffe` 20 kr, `Läsk` 15 kr) så att appen känns ren och redo att anpassas för vilken kiosk som helst.
-- [x] **Lägg till ny produkt:** Skapa ett formulär eller en dialogruta (t.ex. via en `+ Lägg till vara`-knapp) där användaren anger:
+- [x] **Lägg till ny produkt:** Skapa ett formulär eller en dialogruta (t.ex. via knappen `+ Lägg till produkt`) där användaren anger:
   - **Produktnamn** (textfält).
   - **Pris** som börjar på `10` kr som standard.
   - Knappar för **`- 5 kr`** och **`+ 5 kr`** bredvid prisfältet för snabb justering (minst `0 kr`).
