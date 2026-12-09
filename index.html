@@ -114,6 +114,7 @@
 
     .btn-clear { display: inline-flex; align-items: center; gap: 5px; background: transparent; color: #d1d5db; border: 0; padding: 10px 4px; font-size: 0.9rem; font-weight: 600; text-decoration: underline; cursor: pointer; white-space: nowrap; }
     .btn-clear:active { color: #fff; }
+    .btn-clear:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .checkout-actions { display: flex; align-items: center; justify-content: flex-end; gap: 11px; flex-wrap: nowrap; }
     .btn-paid { display: inline-flex; align-items: center; gap: 5px; background: var(--primary); color: #fff; border: 0; border-radius: 10px; padding: 12px 14px; font-size: 1rem; font-weight: 700; cursor: pointer; }
@@ -122,6 +123,7 @@
     .btn-paid svg, .btn-clear svg { flex-shrink: 0; }
     .btn-paid[hidden], .checkout-actions[hidden], .sum-block[hidden], .toolbar[hidden], .btn-secondary-link[hidden] { display: none; }
     .edit-product-count { color: #fff; font-weight: 700; }
+    .empty-order-hint { color: #d1d5db; font-size: 0.85rem; text-align: right; }
     @media (max-width: 430px) {
       .checkout-actions .btn-clear, .btn-paid { padding: 10px; font-size: 0.85rem; }
       .bottom-top-row { flex-wrap: wrap; }
@@ -912,8 +914,9 @@
       <span class="item-count" id="top-count">0 varor valda</span>
     </div>
     <span class="edit-product-count" id="edit-product-count" hidden></span>
-    <div class="checkout-actions" id="top-sale-actions">
-      <button type="button" class="btn-clear" id="top-clear-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Rensa</button>
+    <span class="empty-order-hint" id="top-empty-hint">Välj produkter i listan</span>
+    <div class="checkout-actions" id="top-sale-actions" hidden>
+      <button type="button" class="btn-clear" id="top-clear-btn" disabled><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Rensa</button>
       <button type="button" class="btn-paid" id="top-paid-btn" disabled><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Avsluta köp</button>
     </div>
     <button type="button" class="btn-paid" id="save-catalog-btn" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3h2z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></svg>Spara sortiment</button>
@@ -944,8 +947,9 @@
           <span class="sum-label">Totalt att betala</span>
           <span class="sum-value" id="bottom-total">0 kr</span>
         </div>
-        <div class="checkout-actions">
-          <button type="button" class="btn-clear" id="bottom-clear-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Rensa</button>
+        <span class="empty-order-hint" id="bottom-empty-hint">Välj produkter i listan</span>
+        <div class="checkout-actions" id="bottom-sale-actions" hidden>
+          <button type="button" class="btn-clear" id="bottom-clear-btn" disabled><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Rensa</button>
           <button type="button" class="btn-paid" id="bottom-paid-btn" disabled><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Avsluta köp</button>
         </div>
       </div>
@@ -1337,6 +1341,8 @@
       }
 
       function openSalesDialog() {
+        const dialog = document.getElementById("sales-dialog");
+        dialog.querySelectorAll(".confetti-layer").forEach((layer) => layer.remove());
         const list = document.getElementById("sales-list");
         const total = document.getElementById("sales-total");
         const count = document.getElementById("sales-count");
@@ -1345,9 +1351,11 @@
         list.replaceChildren();
         error.hidden = true;
         totalBox.hidden = false;
+        let hasSales = false;
         try {
           const raw = localStorage.getItem(SALES_STORAGE_KEY);
           const summary = summarizeSales(raw === null ? [] : JSON.parse(raw));
+          hasSales = summary.totalCents > 0;
           total.textContent = formatKr(summary.totalCents / 100);
           count.textContent = `${summary.quantity} ${summary.quantity === 1 ? "vara" : "varor"}`;
           if (!summary.products.length) {
@@ -1373,10 +1381,9 @@
           error.textContent = "Kunde inte läsa försäljningen på den här enheten.";
           error.hidden = false;
         }
-        const dialog = document.getElementById("sales-dialog");
         if (!dialog.open) {
           dialog.showModal();
-          if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          if (hasSales && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             const layer = document.createElement("div");
             layer.className = "confetti-layer";
             layer.setAttribute("aria-hidden", "true");
@@ -1813,6 +1820,12 @@
         topCountEl.textContent = totalQty === 1 ? "1 vara vald" : totalQty + " varor valda";
         document.getElementById("top-paid-btn").disabled = totalQty === 0;
         document.getElementById("bottom-paid-btn").disabled = totalQty === 0;
+        document.getElementById("top-clear-btn").disabled = totalQty === 0;
+        document.getElementById("bottom-clear-btn").disabled = totalQty === 0;
+        document.getElementById("top-sale-actions").hidden = isEditMode || totalQty === 0;
+        document.getElementById("bottom-sale-actions").hidden = totalQty === 0;
+        document.getElementById("top-empty-hint").hidden = isEditMode || totalQty > 0;
+        document.getElementById("bottom-empty-hint").hidden = totalQty > 0;
 
         if (lines.length === 0) {
           const empty = document.createElement("div");
