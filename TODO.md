@@ -11,11 +11,17 @@
 
 10. skippa single file kravet. bryt ut css och js till egna filer. mappsturktur för bilder och resurser. Strukturera upp koden lite bättre.
 
+11. Varningför att ladda om sidan (alert) syns bara när man har nån produkt vald. Den bör alltid visas om man har ändrat något från default sortiment
+
+12. Möjlighet att växla mellan listvy och gridvy.
+
 
 
 ## Changelog (Features)
 
 ### Senaste ändringar
+- [x] **Delning:** Kortare länkar med sifferkoder för kategorier, stöd för äldre länkar och separat knapp för enhetens delningsfunktion där den är tillgänglig.
+- [x] **Redigering på mobil:** Dragning sker via handtaget, toppbannern visar produktantal och knappen **Spara sortiment**, och **Rensa sortiment** tar bort alla produkter efter bekräftelse.
 - [x] **Logotyp och favicon:** En kassasymbol med blixt används som favicon och appikon.
 - [x] **Information om lokal lagring:** En dialog förklarar att sortimentet sparas lokalt, att inga konton behövs och att ändringar inte synkas mellan enheter. Delningsdialogen beskriver hur en länk kan sparas som en ögonblicksbild.
 - [x] **Produktkategorier:** Välj Snack, Dricka, Övrigt eller ingen kategori. Sortimentet grupperas vid behov och kategorierna följer med i sparade och delade listor.
@@ -30,7 +36,7 @@
   - **Pris** som börjar på `10` kr som standard.
   - Knappar för **`- 5 kr`** och **`+ 5 kr`** bredvid prisfältet för snabb justering (minst `0 kr`).
   - Möjlighet att klicka direkt i prisfältet för att skriva in valfri siffra med tangentbordet.
-- [x] **Ta bort / hantera varor:** Gör det enkelt att ta bort en produkt ur sortimentet (t.ex. via ett redigeringsläge så man inte råkar radera varor mitt i en försäljning) samt en knapp för att återställa till de 3 standardprodukterna.
+- [x] **Ta bort / hantera varor:** Produkter kan tas bort i redigeringsläget. Där finns även en knapp för att rensa hela sortimentet efter bekräftelse.
 
 ### 2. Lagring (`localStorage`) & varning vid omladdning
 - [x] **Spara hela sortimentet i `localStorage`:** Lagra både egenskapade varor, borttagna varor och ändrade priser i `localStorage` (istället för `sessionStorage`, som töms om fliken stängs). Då finns hela produktlistan kvar även om mobilen låses eller webbläsaren laddas om.
