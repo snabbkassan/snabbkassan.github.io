@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Snabbkassan">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#111827">
+  <title>Snabbkassan</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23111827'/%3E%3Crect x='22' y='26' width='84' height='76' rx='14' fill='%2316a34a'/%3E%3Crect x='34' y='38' width='60' height='22' rx='6' fill='%23111827'/%3E%3Ctext x='64' y='54' text-anchor='middle' font-family='system-ui,sans-serif' font-size='15' font-weight='800' fill='%2386efac'%3EKR%3C/text%3E%3Ccircle cx='44' cy='78' r='6' fill='%23ffffff'/%3E%3Ccircle cx='64' cy='78' r='6' fill='%23ffffff'/%3E%3Ccircle cx='84' cy='78' r='6' fill='%23ffffff'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23111827'/%3E%3Crect x='22' y='26' width='84' height='76' rx='14' fill='%2316a34a'/%3E%3Crect x='34' y='38' width='60' height='22' rx='6' fill='%23111827'/%3E%3Ctext x='64' y='54' text-anchor='middle' font-family='system-ui,sans-serif' font-size='15' font-weight='800' fill='%2386efac'%3EKR%3C/text%3E%3Ccircle cx='44' cy='78' r='6' fill='%23ffffff'/%3E%3Ccircle cx='64' cy='78' r='6' fill='%23ffffff'/%3E%3Ccircle cx='84' cy='78' r='6' fill='%23ffffff'/%3E%3C/svg%3E">
+  <link id="app-manifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Snabbkassan%22%2C%22short_name%22%3A%22Snabbkassan%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f4f6f8%22%2C%22theme_color%22%3A%22%23111827%22%7D">
+  <script>
+    (function () {
+      try {
+        const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23111827'/%3E%3Crect x='22' y='26' width='84' height='76' rx='14' fill='%2316a34a'/%3E%3Crect x='34' y='38' width='60' height='22' rx='6' fill='%23111827'/%3E%3Ctext x='64' y='54' text-anchor='middle' font-family='system-ui,sans-serif' font-size='15' font-weight='800' fill='%2386efac'%3EKR%3C/text%3E%3Ccircle cx='44' cy='78' r='6' fill='%23ffffff'/%3E%3Ccircle cx='64' cy='78' r='6' fill='%23ffffff'/%3E%3Ccircle cx='84' cy='78' r='6' fill='%23ffffff'/%3E%3C/svg%3E";
+        const baseUrl = window.location.href.split("#")[0];
+        const manifest = {
+          name: "Snabbkassan",
+          short_name: "Snabbkassan",
+          description: "Enkel och snabb kiosk-kassa direkt i mobilen",
+          start_url: baseUrl,
+          scope: baseUrl.slice(0, baseUrl.lastIndexOf("/") + 1),
+          display: "standalone",
+          background_color: "#f4f6f8",
+          theme_color: "#111827",
+          icons: [{ src: iconSvg, sizes: "any", type: "image/svg+xml", purpose: "any maskable" }]
+        };
+        const el = document.getElementById("app-manifest");
+        if (el) el.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest));
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #16a34a;
+      --primary-dark: #15803d;
+      --primary-light: #dcfce7;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --border: #e5e7eb;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      overscroll-behavior-y: contain;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 32px;
+      touch-action: manipulation;
+    }
+
+    /* Sticky Top Summary Bar */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #111827;
+      color: #ffffff;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+    }
+
+    .sum-block {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sum-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #9ca3af;
+      font-weight: 600;
+    }
+
+    .sum-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .item-count {
+      font-size: 0.85rem;
+      color: #86efac;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .btn-clear {
+      background: var(--danger);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .btn-clear:active {
+      transform: scale(0.96);
+      background: #b91c1c;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 12px 14px 0;
+    }
+
+    /* Top action toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-tool {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--card);
+      color: var(--text);
+      border: 1.5px solid #d1d5db;
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 36px;
+      transition: background 0.12s ease, border-color 0.12s ease, transform 0.06s ease;
+    }
+
+    .btn-tool:active {
+      transform: scale(0.97);
+    }
+
+    .btn-tool-add {
+      background: var(--primary-light);
+      border-color: #86efac;
+      color: var(--primary-dark);
+    }
+
+    .btn-tool[aria-pressed="true"] {
+      background: #111827;
+      border-color: #111827;
+      color: #ffffff;
+    }
+
+    .status-toast {
+      background: #ecfdf5;
+      border: 1px solid #86efac;
+      color: #166534;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.12s ease, background-color 0.12s ease, transform 0.06s ease;
+    }
+
+    .item-card:not(.editing):active {
+      transform: scale(0.99);
+    }
+
+    .item-card.selected {
+      border-color: var(--primary);
+      background: #f0fdf4;
+    }
+
+    .item-card.editing {
+      cursor: default;
+      border-style: dashed;
+      border-color: #9ca3af;
+    }
+
+    .item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .item-name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .item-name {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+
+    .qty-badge {
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    .item-card.selected .qty-badge {
+      display: inline-block;
+    }
+
+    .item-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-minus {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid #fca5a5;
+      background: var(--danger-light);
+      color: var(--danger);
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .item-card.selected:not(.editing) .btn-minus {
+      display: flex;
+    }
+
+    .btn-minus:active {
+      background: #fecaca;
+    }
+
+    .btn-delete-item {
+      background: var(--danger-light);
+      color: var(--danger);
+      border: 1px solid #fca5a5;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      min-height: 38px;
+      cursor: pointer;
+    }
+
+    .btn-delete-item:active {
+      background: #fecaca;
+    }
+
+    .price-editor {
+      display: flex;
+      align-items: center;
+      background: #f3f4f6;
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      padding: 4px 8px;
+      cursor: text;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .price-editor:focus-within {
+      border-color: #2563eb;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .price-input {
+      width: 46px;
+      border: none;
+      background: transparent;
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-align: right;
+      color: var(--text);
+      outline: none;
+      font-variant-numeric: tabular-nums;
+      padding: 2px 0;
+      -moz-appearance: textfield;
+    }
+
+    .price-input::-webkit-outer-spin-button,
+    .price-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .price-unit {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-left: 3px;
+    }
+
+    .empty-state {
+      background: var(--card);
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty-state p {
+      margin: 0 0 12px;
+      font-size: 0.95rem;
+    }
+
+    .empty-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .hint-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.85rem;
+      margin-top: 14px;
+      margin-bottom: 12px;
+      line-height: 1.35;
+    }
+
+    /* Bottom Summary Card */
+    .bottom-summary {
+      background: #111827;
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .bottom-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .receipt-list {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #374151;
+      font-size: 0.9rem;
+      color: #d1d5db;
+      line-height: 1.5;
+    }
+
+    .receipt-empty {
+      color: #9ca3af;
+      font-style: italic;
+    }
+
+    .receipt-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .footer-actions {
+      margin-top: 16px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-secondary-link {
+      background: var(--card);
+      border: 1px solid #d1d5db;
+      color: #374151;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .btn-secondary-link:active {
+      background: #e5e7eb;
+    }
+
+    /* Native Modal Dialogs */
+    dialog {
+      border: none;
+      border-radius: 18px;
+      padding: 0;
+      width: min(92vw, 440px);
+      max-height: 90dvh;
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background-color: rgba(17, 24, 39, 0.55);
+      backdrop-filter: blur(2px);
+    }
+
+    .dialog-panel {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dialog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dialog-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .btn-close-x {
+      background: #f3f4f6;
+      border: none;
+      border-radius: 8px;
+      width: 34px;
+      height: 34px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #374151;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .text-input {
+      width: 100%;
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 1rem;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .price-stepper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-step {
+      background: #f3f4f6;
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-step:active {
+      background: #e5e7eb;
+    }
+
+    .price-stepper-input-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      padding: 6px 12px;
+      background: #ffffff;
+    }
+
+    .price-stepper-input-wrap:focus-within {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .price-stepper-input {
+      width: 100%;
+      border: none;
+      font-size: 1.15rem;
+      font-weight: 700;
+      text-align: right;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+      -moz-appearance: textfield;
+    }
+
+    .price-stepper-input::-webkit-outer-spin-button,
+    .price-stepper-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 42px;
+    }
+
+    .btn-ghost {
+      background: #f3f4f6;
+      color: var(--text);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:active {
+      background: var(--primary-dark);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    .warning-box {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+
+    .qr-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .qr-box {
+      width: min(220px, 60vw);
+      height: min(220px, 60vw);
+      background: #ffffff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .qr-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .qr-caption {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .share-link-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .share-url-input {
+      flex: 1;
+      min-width: 0;
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.85rem;
+      color: #374151;
+      background: #f9fafb;
+    }
+
+    .copy {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .copy-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-inline-size: 24px;
+      min-block-size: 40px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: none;
+      background: #111827;
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .copy-button[data-copied] {
+      background: var(--primary);
+    }
+
+    .copy-button[data-failed] {
+      background: var(--danger);
+    }
+
+    .copy-button .icon-check {
+      display: none;
+    }
+
+    .copy-button[data-copied] .icon-copy {
+      display: none;
+    }
+
+    .copy-button[data-copied] .icon-check {
+      display: inline-block;
+    }
+
+    .tip {
+      position: absolute;
+      inset-block-end: calc(100% + 6px);
+      inset-inline-end: 0;
+      background: #111827;
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .copy-button[data-copied] + .tip,
+    .copy-button[data-failed] + .tip {
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tip {
+        transition: opacity 0.05s linear;
+      }
+    }
+
+    .guide-card {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .guide-card h2 {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .guide-card ol {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.88rem;
+      color: #374151;
+      line-height: 1.5;
+    }
+
+    .preview-list {
+      margin: 0;
+      padding: 10px 12px 10px 26px;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      max-height: 180px;
+      overflow-y: auto;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .dialog-text {
+      margin: 0;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      color: #374151;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Sum Bar -->
+  <header class="top-bar">
+    <div class="sum-block">
+      <span class="sum-label">Att betala</span>
+      <span class="sum-value" id="top-total">0 kr</span>
+      <span class="item-count" id="top-count">0 varor valda</span>
+    </div>
+    <button type="button" class="btn-clear" id="top-clear-btn">Rensa</button>
+  </header>
+
+  <main class="container">
+    <div class="toolbar">
+      <h1 class="page-title">Sortiment</h1>
+      <div class="toolbar-actions">
+        <button type="button" class="btn-tool btn-tool-add" id="open-add-btn">+ Lägg till vara</button>
+        <button type="button" class="btn-tool" id="toggle-edit-btn" aria-pressed="false">Redigera</button>
+        <button type="button" class="btn-tool" id="open-share-btn">Dela lista</button>
+      </div>
+    </div>
+
+    <div class="status-toast" id="status-toast" role="status" hidden></div>
+
+    <div id="menu-container"></div>
+
+    <div class="hint-banner" id="hint-banner">
+      <strong>Tips:</strong> Tryck på en vara för att lägga till (+1). Tryck direkt på <strong>priset</strong> för att ändra det.
+    </div>
+
+    <!-- Bottom Sum Card -->
+    <section class="bottom-summary" aria-label="Sammanfattning av köp">
+      <div class="bottom-top-row">
+        <div class="sum-block">
+          <span class="sum-label">Totalt att betala</span>
+          <span class="sum-value" id="bottom-total">0 kr</span>
+        </div>
+        <button type="button" class="btn-clear" id="bottom-clear-btn">Rensa</button>
+      </div>
+      <div class="receipt-list" id="receipt-list">
+        <div class="receipt-empty">Inga varor valda ännu.</div>
+      </div>
+    </section>
+
+    <footer class="footer-actions">
+      <button type="button" class="btn-secondary-link" id="install-app-btn">Spara på hemskärmen</button>
+      <button type="button" class="btn-secondary-link" id="reset-defaults-btn">Återställ startlista</button>
+    </footer>
+  </main>
+
+  <!-- Dialog: Lägg till vara -->
+  <dialog id="add-item-dialog" closedby="any" aria-labelledby="add-item-title">
+    <div class="dialog-panel">
+      <div class="dialog-header">
+        <h1 class="dialog-title" id="add-item-title">Lägg till vara</h1>
+        <button type="button" class="btn-close-x" id="close-add-btn" aria-label="Stäng">✕</button>
+      </div>
+      <form id="add-item-form">
+        <div class="form-field">
+          <label class="form-label" for="new-item-name">Produktnamn</label>
+          <input type="text" class="text-input" id="new-item-name" required maxlength="60" placeholder="T.ex. Kanelbulle" autofocus>
+        </div>
+        <div class="form-field" style="margin-top: 12px;">
+          <label class="form-label" for="new-item-price">Pris</label>
+          <div class="price-stepper">
+            <button type="button" class="btn-step" id="price-minus-5">− 5 kr</button>
+            <label class="price-stepper-input-wrap">
+              <input type="number" class="price-stepper-input" id="new-item-price" inputmode="numeric" min="0" step="1" value="10" required>
+              <span class="price-unit">kr</span>
+            </label>
+            <button type="button" class="btn-step" id="price-plus-5">+ 5 kr</button>
+          </div>
+        </div>
+        <div class="dialog-actions" style="margin-top: 18px;">
+          <button type="button" class="btn btn-ghost" id="cancel-add-btn">Avbryt</button>
+          <button type="submit" class="btn btn-primary">Lägg till</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Dialog: Dela produktlista -->
+  <dialog id="share-dialog" closedby="any" aria-labelledby="share-title">
+    <div class="dialog-panel">
+      <div class="dialog-header">
+        <h1 class="dialog-title" id="share-title">Dela produktlista</h1>
+        <button type="button" class="btn-close-x" id="close-share-x" aria-label="Stäng">✕</button>
+      </div>
+      <div class="warning-box" role="note">
+        <strong>Endast en ögonblicksbild:</strong> Länken och QR-koden innehåller priserna och varorna precis som de ser ut just nu. Ändringar som görs efteråt synkas inte automatiskt mellan mobiler.
+      </div>
+      <div class="qr-wrapper" id="qr-wrapper">
+        <div class="qr-box" id="qr-box" aria-label="QR-kod för produktlistan"></div>
+        <div class="qr-caption" id="qr-caption">Skanna QR-koden med mobilkameran för att öppna samma sortiment.</div>
+      </div>
+      <div class="share-link-row">
+        <input type="text" class="share-url-input" id="share-url-input" readonly aria-label="Delningslänk">
+        <span class="copy">
+          <button type="button" class="copy-button" command="--copy" commandfor="share-url-input">
+            <svg class="icon-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>Kopiera länk</span>
+          </button>
+          <span class="tip" role="status"></span>
+        </span>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" id="close-share-btn" autofocus>Stäng</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Dialog: Spara på hemskärmen -->
+  <dialog id="install-dialog" closedby="any" aria-labelledby="install-title">
+    <div class="dialog-panel">
+      <div class="dialog-header">
+        <h1 class="dialog-title" id="install-title">Spara på hemskärmen</h1>
+        <button type="button" class="btn-close-x" id="close-install-x" aria-label="Stäng">✕</button>
+      </div>
+      <p class="dialog-text">
+        Genom att lägga till Snabbkassan på hemskärmen öppnas den som en fristående app utan adressfält. Då minskar du också risken att råka dra ner och ladda om sidan mitt i ett köp.
+      </p>
+      <div class="guide-card">
+        <h2>iPhone / iPad (Safari)</h2>
+        <ol>
+          <li>Tryck på <strong>Dela</strong>-knappen (rutan med en pil uppåt).</li>
+          <li>Scrolla ner och välj <strong>Lägg till på hemskärmen</strong>.</li>
+          <li>Tryck på <strong>Lägg till</strong> uppe till höger.</li>
+        </ol>
+      </div>
+      <div class="guide-card">
+        <h2>Android (Chrome)</h2>
+        <ol>
+          <li>Tryck på <strong>menyn (⋮)</strong> uppe till höger i webbläsaren.</li>
+          <li>Välj <strong>Lägg till på startskärmen</strong> (eller <strong>Installera app</strong>).</li>
+          <li>Bekräfta med <strong>Lägg till</strong>.</li>
+        </ol>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-primary" id="close-install-btn" autofocus>Jag förstår</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Dialog: Bekräftelse (Återställ / Importera delad lista) -->
+  <dialog id="confirm-dialog" closedby="any" aria-labelledby="confirm-title">
+    <form class="dialog-panel" method="dialog">
+      <h1 class="dialog-title" id="confirm-title">Bekräfta</h1>
+      <p class="dialog-text" id="confirm-message"></p>
+      <ul class="preview-list" id="confirm-preview" hidden></ul>
+      <div class="dialog-actions">
+        <button type="submit" class="btn btn-ghost" value="cancel" id="confirm-cancel-btn" autofocus>Avbryt</button>
+        <button type="submit" class="btn btn-primary" value="confirm" id="confirm-ok-btn">Bekräfta</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "snabbkassan_sortiment_v1";
+
+      const DEFAULT_ITEMS = [
+        { name: "Korv med bröd", price: 20 },
+        { name: "Kaffe", price: 20 },
+        { name: "Festis", price: 10 }
+      ];
+
+      let idCounter = 0;
+      function createId() {
+        if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+          return crypto.randomUUID();
+        }
+        idCounter += 1;
+        return "item-" + Date.now() + "-" + idCounter;
+      }
+
+      function normalizePrice(val) {
+        const parsed = Number(val);
+        if (!Number.isFinite(parsed) || parsed < 0) return 0;
+        return Math.round(parsed * 100) / 100;
+      }
+
+      function makeDefaultList() {
+        return DEFAULT_ITEMS.map((item) => ({
+          id: createId(),
+          name: item.name,
+          price: item.price,
+          qty: 0
+        }));
+      }
+
+      function hasSavedList() {
+        try {
+          return localStorage.getItem(STORAGE_KEY) !== null;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function loadItems() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw === null) return makeDefaultList();
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return makeDefaultList();
+          const loaded = [];
+          for (const entry of parsed) {
+            if (!entry || typeof entry.name !== "string") continue;
+            const name = entry.name.trim().slice(0, 60);
+            if (!name) continue;
+            loaded.push({
+              id: typeof entry.id === "string" && entry.id ? entry.id : createId(),
+              name,
+              price: normalizePrice(entry.price),
+              qty: 0
+            });
+          }
+          return loaded;
+        } catch (e) {
+          return makeDefaultList();
+        }
+      }
+
+      function saveItems() {
+        try {
+          const serialized = items.map(({ id, name, price }) => ({ id, name, price }));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(serialized));
+        } catch (e) {}
+      }
+
+      let items = loadItems();
+      let isEditMode = false;
+      let deferredInstallPrompt = null;
+
+      const menuContainer = document.getElementById("menu-container");
+      const topTotalEl = document.getElementById("top-total");
+      const bottomTotalEl = document.getElementById("bottom-total");
+      const topCountEl = document.getElementById("top-count");
+      const receiptEl = document.getElementById("receipt-list");
+      const hintBannerEl = document.getElementById("hint-banner");
+      const toggleEditBtn = document.getElementById("toggle-edit-btn");
+      const statusToastEl = document.getElementById("status-toast");
+
+      const addItemDialog = document.getElementById("add-item-dialog");
+      const addItemForm = document.getElementById("add-item-form");
+      const newItemNameInput = document.getElementById("new-item-name");
+      const newItemPriceInput = document.getElementById("new-item-price");
+
+      const shareDialog = document.getElementById("share-dialog");
+      const qrBoxEl = document.getElementById("qr-box");
+      const qrCaptionEl = document.getElementById("qr-caption");
+      const shareUrlInput = document.getElementById("share-url-input");
+
+      const installDialog = document.getElementById("install-dialog");
+      const installBtn = document.getElementById("install-app-btn");
+
+      const confirmDialog = document.getElementById("confirm-dialog");
+      const confirmTitleEl = document.getElementById("confirm-title");
+      const confirmMsgEl = document.getElementById("confirm-message");
+      const confirmPreviewEl = document.getElementById("confirm-preview");
+      const confirmCancelBtn = document.getElementById("confirm-cancel-btn");
+      const confirmOkBtn = document.getElementById("confirm-ok-btn");
+
+      let toastTimer = null;
+      function showToast(text) {
+        if (!text) return;
+        clearTimeout(toastTimer);
+        statusToastEl.textContent = text;
+        statusToastEl.hidden = false;
+        toastTimer = setTimeout(() => {
+          statusToastEl.hidden = true;
+          statusToastEl.textContent = "";
+        }, 4000);
+      }
+
+      // Light-dismiss fallback for browsers without <dialog closedby="any">
+      if (!("closedBy" in HTMLDialogElement.prototype)) {
+        const outside = (e, dialog) => {
+          const r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        for (const dialog of document.querySelectorAll('dialog[closedby="any"]')) {
+          let pressedOutside = false;
+          dialog.addEventListener("pointerdown", (e) => {
+            pressedOutside = outside(e, dialog);
+          });
+          dialog.addEventListener("pointerup", (e) => {
+            if (pressedOutside && outside(e, dialog)) dialog.close();
+          });
+        }
+      }
+
+      // Warn before reload if there is an active order
+      window.addEventListener("beforeunload", (e) => {
+        if (items.some((item) => item.qty > 0)) {
+          e.preventDefault();
+          e.returnValue = "";
+        }
+      });
+
+      function formatKr(value) {
+        const rounded = Math.round(value * 100) / 100;
+        return (Number.isInteger(rounded) ? String(rounded) : String(rounded).replace(".", ",")) + " kr";
+      }
+
+      function renderMenu() {
+        toggleEditBtn.setAttribute("aria-pressed", String(isEditMode));
+        toggleEditBtn.textContent = isEditMode ? "Klar" : "Redigera";
+
+        if (isEditMode) {
+          hintBannerEl.replaceChildren();
+          const strong = document.createElement("strong");
+          strong.textContent = "Redigeringsläge:";
+          hintBannerEl.append(strong, " Tryck på Ta bort för att radera en vara, eller tryck på Klar när du är färdig.");
+        } else {
+          hintBannerEl.replaceChildren();
+          const strong1 = document.createElement("strong");
+          strong1.textContent = "Tips:";
+          const strong2 = document.createElement("strong");
+          strong2.textContent = "priset";
+          hintBannerEl.append(strong1, " Tryck på en vara för att lägga till (+1). Tryck direkt på ", strong2, " för att ändra det.");
+        }
+
+        if (items.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          const p = document.createElement("p");
+          p.textContent = "Inga varor i sortimentet ännu.";
+          const actions = document.createElement("div");
+          actions.className = "empty-actions";
+
+          const addBtn = document.createElement("button");
+          addBtn.type = "button";
+          addBtn.className = "btn btn-primary";
+          addBtn.textContent = "+ Lägg till vara";
+          addBtn.addEventListener("click", openAddDialog);
+
+          const resetBtn = document.createElement("button");
+          resetBtn.type = "button";
+          resetBtn.className = "btn btn-ghost";
+          resetBtn.textContent = "Återställ startlista";
+          resetBtn.addEventListener("click", promptResetDefaults);
+
+          actions.append(addBtn, resetBtn);
+          empty.append(p, actions);
+          menuContainer.replaceChildren(empty);
+          updateTotals();
+          return;
+        }
+
+        const list = document.createElement("div");
+        list.className = "item-list";
+
+        for (const item of items) {
+          const card = document.createElement("div");
+          card.className = "item-card" + (item.qty > 0 ? " selected" : "") + (isEditMode ? " editing" : "");
+          card.dataset.id = item.id;
+          card.addEventListener("click", () => {
+            if (!isEditMode) addItem(item.id);
+          });
+
+          const info = document.createElement("div");
+          info.className = "item-info";
+
+          const nameRow = document.createElement("div");
+          nameRow.className = "item-name-row";
+
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "item-name";
+          nameSpan.textContent = item.name;
+
+          const badge = document.createElement("span");
+          badge.className = "qty-badge";
+          badge.textContent = item.qty + " st";
+
+          nameRow.append(nameSpan, badge);
+          info.append(nameRow);
+
+          const controls = document.createElement("div");
+          controls.className = "item-controls";
+
+          if (isEditMode) {
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn-delete-item";
+            delBtn.setAttribute("aria-label", "Ta bort " + item.name);
+            delBtn.textContent = "Ta bort";
+            delBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              deleteItem(item.id);
+            });
+            controls.append(delBtn);
+          } else {
+            const minusBtn = document.createElement("button");
+            minusBtn.type = "button";
+            minusBtn.className = "btn-minus";
+            minusBtn.setAttribute("aria-label", "Minska antal för " + item.name);
+            minusBtn.textContent = "−";
+            minusBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              removeItem(item.id);
+            });
+            controls.append(minusBtn);
+          }
+
+          const priceLabel = document.createElement("label");
+          priceLabel.className = "price-editor";
+          priceLabel.title = "Tryck för att ändra pris";
+          priceLabel.addEventListener("click", (e) => {
+            e.stopPropagation();
+          });
+
+          const priceInput = document.createElement("input");
+          priceInput.type = "number";
+          priceInput.inputMode = "numeric";
+          priceInput.min = "0";
+          priceInput.step = "1";
+          priceInput.className = "price-input";
+          priceInput.value = String(item.price);
+          priceInput.setAttribute("aria-label", "Pris för " + item.name + " i kronor");
+          priceInput.addEventListener("click", (e) => e.stopPropagation());
+          priceInput.addEventListener("focus", () => priceInput.select());
+          priceInput.addEventListener("input", () => {
+            updatePrice(item.id, priceInput.value);
+          });
+          priceInput.addEventListener("blur", () => {
+            if (priceInput.value.trim() === "") {
+              item.price = 0;
+              priceInput.value = "0";
+              saveItems();
+              updateTotals();
+            } else {
+              priceInput.value = String(item.price);
+            }
+          });
+
+          const unit = document.createElement("span");
+          unit.className = "price-unit";
+          unit.textContent = "kr";
+
+          priceLabel.append(priceInput, unit);
+          controls.append(priceLabel);
+          card.append(info, controls);
+          list.append(card);
+        }
+
+        menuContainer.replaceChildren(list);
+        updateTotals();
+      }
+
+      function refreshCard(item) {
+        const card = menuContainer.querySelector(`.item-card[data-id="${CSS.escape(item.id)}"]`);
+        if (!card) return;
+        const badge = card.querySelector(".qty-badge");
+        if (item.qty > 0) {
+          card.classList.add("selected");
+          if (badge) badge.textContent = item.qty + " st";
+        } else {
+          card.classList.remove("selected");
+          if (badge) badge.textContent = "0 st";
+        }
+      }
+
+      function addItem(id) {
+        const item = items.find((i) => i.id === id);
+        if (!item) return;
+        item.qty += 1;
+        refreshCard(item);
+        updateTotals();
+      }
+
+      function removeItem(id) {
+        const item = items.find((i) => i.id === id);
+        if (!item || item.qty <= 0) return;
+        item.qty -= 1;
+        refreshCard(item);
+        updateTotals();
+      }
+
+      function deleteItem(id) {
+        items = items.filter((i) => i.id !== id);
+        saveItems();
+        if (items.length === 0) isEditMode = false;
+        renderMenu();
+      }
+
+      function updatePrice(id, rawValue) {
+        const item = items.find((i) => i.id === id);
+        if (!item) return;
+        if (rawValue === "") {
+          item.price = 0;
+        } else {
+          item.price = normalizePrice(rawValue);
+        }
+        saveItems();
+        updateTotals();
+      }
+
+      function updateTotals() {
+        let totalSum = 0;
+        let totalQty = 0;
+        const lines = [];
+
+        for (const item of items) {
+          if (item.qty > 0) {
+            const lineTotal = item.qty * item.price;
+            totalSum += lineTotal;
+            totalQty += item.qty;
+
+            const line = document.createElement("div");
+            line.className = "receipt-line";
+            const left = document.createElement("span");
+            left.textContent = `${item.qty} × ${item.name}`;
+            const right = document.createElement("span");
+            right.textContent = formatKr(lineTotal);
+            line.append(left, right);
+            lines.push(line);
+          }
+        }
+
+        const formattedSum = formatKr(totalSum);
+        topTotalEl.textContent = formattedSum;
+        bottomTotalEl.textContent = formattedSum;
+        topCountEl.textContent = totalQty === 1 ? "1 vara vald" : totalQty + " varor valda";
+
+        if (lines.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "receipt-empty";
+          empty.textContent = "Inga varor valda ännu.";
+          receiptEl.replaceChildren(empty);
+        } else {
+          receiptEl.replaceChildren(...lines);
+        }
+      }
+
+      function clearOrder() {
+        for (const item of items) {
+          item.qty = 0;
+          refreshCard(item);
+        }
+        updateTotals();
+      }
+
+      document.getElementById("top-clear-btn").addEventListener("click", clearOrder);
+      document.getElementById("bottom-clear-btn").addEventListener("click", clearOrder);
+
+      toggleEditBtn.addEventListener("click", () => {
+        isEditMode = !isEditMode;
+        renderMenu();
+      });
+
+      // Add Product Dialog
+      function openAddDialog() {
+        newItemNameInput.value = "";
+        newItemPriceInput.value = "10";
+        addItemDialog.showModal();
+        newItemNameInput.focus();
+      }
+
+      document.getElementById("open-add-btn").addEventListener("click", openAddDialog);
+      document.getElementById("close-add-btn").addEventListener("click", () => addItemDialog.close());
+      document.getElementById("cancel-add-btn").addEventListener("click", () => addItemDialog.close());
+
+      newItemPriceInput.addEventListener("focus", () => newItemPriceInput.select());
+
+      function stepNewPrice(delta) {
+        const current = normalizePrice(newItemPriceInput.value || 0);
+        const next = Math.max(0, current + delta);
+        newItemPriceInput.value = String(next);
+      }
+
+      document.getElementById("price-minus-5").addEventListener("click", () => stepNewPrice(-5));
+      document.getElementById("price-plus-5").addEventListener("click", () => stepNewPrice(5));
+
+      addItemForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = newItemNameInput.value.trim().slice(0, 60);
+        if (!name) {
+          newItemNameInput.focus();
+          return;
+        }
+        const price = normalizePrice(newItemPriceInput.value);
+        items.push({ id: createId(), name, price, qty: 0 });
+        saveItems();
+        isEditMode = false;
+        renderMenu();
+        addItemDialog.close();
+      });
+
+      addItemDialog.addEventListener("close", () => {
+        addItemDialog.returnValue = "";
+      });
+
+      // Confirmation Dialog helper
+      let pendingConfirmAction = null;
+      function openConfirm({ title, message, previewItems, cancelText, okText, okDanger, onConfirm }) {
+        confirmTitleEl.textContent = title;
+        confirmMsgEl.textContent = message;
+        confirmCancelBtn.textContent = cancelText || "Avbryt";
+        confirmOkBtn.textContent = okText || "Bekräfta";
+        confirmOkBtn.className = okDanger ? "btn btn-danger" : "btn btn-primary";
+
+        if (previewItems && previewItems.length > 0) {
+          const lis = previewItems.map((it) => {
+            const li = document.createElement("li");
+            li.textContent = `${it.name} — ${formatKr(it.price)}`;
+            return li;
+          });
+          confirmPreviewEl.replaceChildren(...lis);
+          confirmPreviewEl.hidden = false;
+        } else {
+          confirmPreviewEl.replaceChildren();
+          confirmPreviewEl.hidden = true;
+        }
+
+        pendingConfirmAction = onConfirm;
+        confirmDialog.showModal();
+      }
+
+      confirmDialog.addEventListener("close", () => {
+        const action = confirmDialog.returnValue;
+        confirmDialog.returnValue = "";
+        const cb = pendingConfirmAction;
+        pendingConfirmAction = null;
+        if (action === "confirm" && typeof cb === "function") {
+          cb();
+        }
+      });
+
+      function promptResetDefaults() {
+        openConfirm({
+          title: "Återställ startlista?",
+          message: "Detta ersätter ditt nuvarande sortiment med de 3 standardvarorna (Korv med bröd, Kaffe, Festis).",
+          cancelText: "Avbryt",
+          okText: "Återställ",
+          okDanger: true,
+          onConfirm: () => {
+            items = makeDefaultList();
+            isEditMode = false;
+            saveItems();
+            renderMenu();
+            showToast("Startlistan återställdes.");
+          }
+        });
+      }
+
+      document.getElementById("reset-defaults-btn").addEventListener("click", promptResetDefaults);
+
+      // URL Hash Encoding & Decoding (UTF-8 safe Base64url)
+      function encodeShareList(list) {
+        const compact = list.map((i) => [i.name, i.price]);
+        const bytes = new TextEncoder().encode(JSON.stringify(compact));
+        let binary = "";
+        for (let i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+
+      function decodeShareList(hashStr) {
+        if (!hashStr || !hashStr.startsWith("#lista=")) return null;
+        const rawB64 = hashStr.slice("#lista=".length).trim();
+        if (!rawB64) return null;
+        try {
+          let b64 = rawB64.replace(/-/g, "+").replace(/_/g, "/");
+          while (b64.length % 4) b64 += "=";
+          const binary = atob(b64);
+          const bytes = Uint8Array.from(binary, (ch) => ch.charCodeAt(0));
+          const json = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+          const parsed = JSON.parse(json);
+          if (!Array.isArray(parsed)) return null;
+          const result = [];
+          for (const entry of parsed) {
+            if (!Array.isArray(entry) || entry.length < 2) continue;
+            const name = String(entry[0]).trim().slice(0, 60);
+            const price = normalizePrice(entry[1]);
+            if (!name) continue;
+            result.push({ id: createId(), name, price, qty: 0 });
+          }
+          return result.length > 0 ? result : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function listsMatch(a, b) {
+        if (a.length !== b.length) return false;
+        return a.every((item, idx) => item.name === b[idx].name && item.price === b[idx].price);
+      }
+
+      function clearUrlHash() {
+        try {
+          history.replaceState(null, "", window.location.pathname + window.location.search);
+        } catch (e) {}
+      }
+
+      function handleIncomingShareHash() {
+        const shared = decodeShareList(window.location.hash);
+        if (!shared) return;
+
+        if (!hasSavedList()) {
+          items = shared;
+          saveItems();
+          renderMenu();
+          clearUrlHash();
+          showToast(`Delad produktlista inläst (${shared.length} varor).`);
+          return;
+        }
+
+        if (listsMatch(items, shared)) {
+          clearUrlHash();
+          return;
+        }
+
+        openConfirm({
+          title: "Öppna delad produktlista?",
+          message: "Du har redan en sparad produktlista på den här enheten. Vill du ersätta den med listan från länken?",
+          previewItems: shared,
+          cancelText: "Behåll min lista",
+          okText: "Ersätt med delad lista",
+          okDanger: false,
+          onConfirm: () => {
+            items = shared;
+            isEditMode = false;
+            saveItems();
+            renderMenu();
+            showToast(`Produktlistan uppdaterades (${shared.length} varor).`);
+          }
+        });
+        clearUrlHash();
+      }
+
+      // Minimal Inline QR Code Generator (Byte mode, EC Level M, Versions 1..20)
+      function generateQrSvg(text) {
+        const bytes = new TextEncoder().encode(text);
+        const TABLE_M = [
+          null,
+          [16, 10, 1, 16, 0, 0], [28, 16, 1, 28, 0, 0], [44, 26, 1, 44, 0, 0], [64, 18, 2, 32, 0, 0],
+          [86, 24, 2, 43, 0, 0], [108, 16, 4, 27, 0, 0], [124, 18, 4, 31, 0, 0], [154, 22, 2, 38, 2, 39],
+          [182, 22, 3, 36, 2, 37], [216, 26, 4, 43, 1, 44], [254, 30, 1, 50, 4, 51], [290, 22, 6, 36, 2, 37],
+          [334, 22, 8, 37, 1, 38], [365, 24, 4, 40, 5, 41], [415, 24, 5, 41, 5, 42], [453, 28, 7, 45, 3, 46],
+          [507, 28, 10, 46, 1, 47], [563, 26, 9, 43, 4, 44], [627, 26, 3, 44, 11, 45], [669, 26, 3, 41, 13, 42]
+        ];
+        const ALIGN = [
+          null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
+          [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50],
+          [6, 30, 54], [6, 32, 58], [6, 34, 62], [6, 26, 46, 66],
+          [6, 26, 48, 70], [6, 26, 50, 74], [6, 30, 54, 78],
+          [6, 30, 56, 82], [6, 30, 58, 86], [6, 34, 62, 90]
+        ];
+
+        let version = 0;
+        for (let v = 1; v <= 20; v++) {
+          const ccBits = v < 10 ? 8 : 16;
+          if (4 + ccBits + bytes.length * 8 <= TABLE_M[v][0] * 8) {
+            version = v;
+            break;
+          }
+        }
+        if (!version) return null;
+
+        const [totalData, ecLen, g1B, g1D, g2B, g2D] = TABLE_M[version];
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+        };
+        pushBits(0b0100, 4);
+        pushBits(bytes.length, version < 10 ? 8 : 16);
+        for (const b of bytes) pushBits(b, 8);
+        const maxBits = totalData * 8;
+        pushBits(0, Math.min(4, maxBits - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+        const padBytes = [0xec, 0x11];
+        for (let p = 0; bits.length < maxBits; p++) pushBits(padBytes[p % 2], 8);
+
+        const dataBytes = new Uint8Array(totalData);
+        for (let i = 0; i < totalData; i++) {
+          let val = 0;
+          for (let j = 0; j < 8; j++) val = (val << 1) | bits[i * 8 + j];
+          dataBytes[i] = val;
+        }
+
+        const EXP = new Uint8Array(512);
+        const LOG = new Uint8Array(256);
+        for (let i = 0, x = 1; i < 255; i++) {
+          EXP[i] = x;
+          LOG[x] = i;
+          x <<= 1;
+          if (x & 0x100) x ^= 0x11d;
+        }
+        for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+        const gfMul = (a, b) => (a === 0 || b === 0 ? 0 : EXP[LOG[a] + LOG[b]]);
+
+        let gen = [1];
+        for (let i = 0; i < ecLen; i++) {
+          const next = new Array(gen.length + 1).fill(0);
+          for (let j = 0; j < gen.length; j++) {
+            next[j] ^= gen[j];
+            next[j + 1] ^= gfMul(gen[j], EXP[i]);
+          }
+          gen = next;
+        }
+
+        const rsEncode = (msg) => {
+          const rem = new Uint8Array(ecLen);
+          for (let i = 0; i < msg.length; i++) {
+            const lead = msg[i] ^ rem[0];
+            for (let j = 0; j < ecLen - 1; j++) rem[j] = rem[j + 1];
+            rem[ecLen - 1] = 0;
+            if (lead !== 0) {
+              for (let j = 0; j < ecLen; j++) rem[j] ^= gfMul(gen[j + 1], lead);
+            }
+          }
+          return rem;
+        };
+
+        const dataBlocks = [];
+        const ecBlocks = [];
+        let offset = 0;
+        for (let b = 0; b < g1B + g2B; b++) {
+          const len = b < g1B ? g1D : g2D;
+          const block = dataBytes.subarray(offset, offset + len);
+          offset += len;
+          dataBlocks.push(block);
+          ecBlocks.push(rsEncode(block));
+        }
+
+        const codewords = [];
+        const maxD = Math.max(g1D, g2D);
+        for (let i = 0; i < maxD; i++) {
+          for (const blk of dataBlocks) if (i < blk.length) codewords.push(blk[i]);
+        }
+        for (let i = 0; i < ecLen; i++) {
+          for (const blk of ecBlocks) codewords.push(blk[i]);
+        }
+
+        const size = version * 4 + 17;
+        const mod = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+        const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+        const setFunc = (r, c, val) => {
+          mod[r][c] = val ? 1 : 0;
+          isFunc[r][c] = 1;
+        };
+
+        const drawFinder = (r0, c0) => {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const r = r0 + dr, c = c0 + dc;
+              if (r < 0 || r >= size || c < 0 || c >= size) continue;
+              const on = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6 && (
+                dr === 0 || dr === 6 || dc === 0 || dc === 6 ||
+                (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)
+              );
+              setFunc(r, c, on);
+            }
+          }
+        };
+        drawFinder(0, 0);
+        drawFinder(0, size - 7);
+        drawFinder(size - 7, 0);
+
+        for (let i = 8; i < size - 8; i++) {
+          setFunc(6, i, i % 2 === 0);
+          setFunc(i, 6, i % 2 === 0);
+        }
+
+        for (const r0 of ALIGN[version]) {
+          for (const c0 of ALIGN[version]) {
+            if ((r0 <= 8 && c0 <= 8) || (r0 <= 8 && c0 >= size - 8) || (r0 >= size - 8 && c0 <= 8)) continue;
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                setFunc(r0 + dr, c0 + dc, Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0));
+              }
+            }
+          }
+        }
+
+        setFunc(size - 8, 8, 1);
+
+        for (let i = 0; i < 9; i++) {
+          if (i !== 6) {
+            setFunc(8, i, 0);
+            setFunc(i, 8, 0);
+          }
+        }
+        for (let i = 0; i < 8; i++) {
+          setFunc(8, size - 1 - i, 0);
+          if (i < 7) setFunc(size - 1 - i, 8, 0);
+        }
+
+        if (version >= 7) {
+          let rem = version;
+          for (let i = 0; i < 12; i++) rem = (rem << 1) ^ (((rem >>> 11) & 1) * 0x1f25);
+          const verBits = (version << 12) | rem;
+          for (let i = 0; i < 18; i++) {
+            const bit = (verBits >>> i) & 1;
+            const a = Math.floor(i / 3);
+            const b = size - 11 + (i % 3);
+            setFunc(a, b, bit);
+            setFunc(b, a, bit);
+          }
+        }
+
+        const allBits = [];
+        for (const cw of codewords) {
+          for (let i = 7; i >= 0; i--) allBits.push((cw >>> i) & 1);
+        }
+        let bitIdx = 0;
+        let up = true;
+        for (let right = size - 1; right >= 1; right -= 2) {
+          if (right === 6) right = 5;
+          for (let vert = 0; vert < size; vert++) {
+            const r = up ? size - 1 - vert : vert;
+            for (let lr = 0; lr < 2; lr++) {
+              const c = right - lr;
+              if (!isFunc[r][c]) {
+                mod[r][c] = bitIdx < allBits.length ? allBits[bitIdx++] : 0;
+              }
+            }
+          }
+          up = !up;
+        }
+
+        const maskFn = [
+          (r, c) => (r + c) % 2 === 0,
+          (r, c) => r % 2 === 0,
+          (r, c) => c % 3 === 0,
+          (r, c) => (r + c) % 3 === 0,
+          (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+          (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+          (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
+          (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0
+        ];
+
+        const writeFormat = (grid, mask) => {
+          const data = (0b00 << 3) | mask;
+          let rem = data;
+          for (let i = 0; i < 10; i++) rem = (rem << 1) ^ (((rem >>> 9) & 1) * 0x537);
+          const fmt = ((data << 10) | rem) ^ 0x5412;
+          for (let i = 0; i <= 5; i++) grid[8][i] = (fmt >>> i) & 1;
+          grid[8][7] = (fmt >>> 6) & 1;
+          grid[8][8] = (fmt >>> 7) & 1;
+          grid[7][8] = (fmt >>> 8) & 1;
+          for (let i = 9; i < 15; i++) grid[14 - i][8] = (fmt >>> i) & 1;
+          for (let i = 0; i < 8; i++) grid[8][size - 1 - i] = (fmt >>> i) & 1;
+          for (let i = 8; i < 15; i++) grid[size - 15 + i][8] = (fmt >>> i) & 1;
+        };
+
+        const penalty = (grid) => {
+          let score = 0;
+          for (let r = 0; r < size; r++) {
+            let runC = 1, runR = 1;
+            for (let c = 1; c < size; c++) {
+              if (grid[r][c] === grid[r][c - 1]) runC++;
+              else { if (runC >= 5) score += 3 + (runC - 5); runC = 1; }
+              if (grid[c][r] === grid[c - 1][r]) runR++;
+              else { if (runR >= 5) score += 3 + (runR - 5); runR = 1; }
+            }
+            if (runC >= 5) score += 3 + (runC - 5);
+            if (runR >= 5) score += 3 + (runR - 5);
+          }
+          for (let r = 0; r < size - 1; r++) {
+            for (let c = 0; c < size - 1; c++) {
+              const v = grid[r][c];
+              if (v === grid[r][c + 1] && v === grid[r + 1][c] && v === grid[r + 1][c + 1]) score += 3;
+            }
+          }
+          const checkSeq = (arr) => {
+            let hits = 0;
+            for (let i = 0; i <= arr.length - 11; i++) {
+              const p1 = arr[i] === 1 && arr[i + 1] === 0 && arr[i + 2] === 1 && arr[i + 3] === 1 && arr[i + 4] === 1 && arr[i + 5] === 0 && arr[i + 6] === 1 && arr[i + 7] === 0 && arr[i + 8] === 0 && arr[i + 9] === 0 && arr[i + 10] === 0;
+              const p2 = arr[i] === 0 && arr[i + 1] === 0 && arr[i + 2] === 0 && arr[i + 3] === 0 && arr[i + 4] === 1 && arr[i + 5] === 0 && arr[i + 6] === 1 && arr[i + 7] === 1 && arr[i + 8] === 1 && arr[i + 9] === 0 && arr[i + 10] === 1;
+              if (p1 || p2) hits++;
+            }
+            return hits * 40;
+          };
+          const colArr = new Int8Array(size);
+          for (let r = 0; r < size; r++) {
+            score += checkSeq(grid[r]);
+            for (let c = 0; c < size; c++) colArr[c] = grid[c][r];
+            score += checkSeq(colArr);
+          }
+          let dark = 0;
+          for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) dark += grid[r][c];
+          const pct = (dark * 100) / (size * size);
+          score += Math.min(Math.floor(Math.abs(pct - 50) / 5), 10) * 10;
+          return score;
+        };
+
+        let bestGrid = null;
+        let bestScore = Infinity;
+        for (let m = 0; m < 8; m++) {
+          const grid = mod.map((row, r) => row.map((v, c) => (isFunc[r][c] ? v : v ^ (maskFn[m](r, c) ? 1 : 0))));
+          writeFormat(grid, m);
+          const sc = penalty(grid);
+          if (sc < bestScore) {
+            bestScore = sc;
+            bestGrid = grid;
+          }
+        }
+
+        const pad = 4;
+        const viewSize = size + pad * 2;
+        const svgNs = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(svgNs, "svg");
+        svg.setAttribute("viewBox", `0 0 ${viewSize} ${viewSize}`);
+        svg.setAttribute("role", "img");
+        svg.setAttribute("aria-label", "QR-kod för delad produktlista");
+
+        const bg = document.createElementNS(svgNs, "rect");
+        bg.setAttribute("width", String(viewSize));
+        bg.setAttribute("height", String(viewSize));
+        bg.setAttribute("fill", "#ffffff");
+
+        let d = "";
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (bestGrid[r][c]) {
+              d += `M${c + pad} ${r + pad}h1v1h-1z`;
+            }
+          }
+        }
+        const path = document.createElementNS(svgNs, "path");
+        path.setAttribute("d", d);
+        path.setAttribute("fill", "#111827");
+
+        svg.append(bg, path);
+        return svg;
+      }
+
+      // Share Dialog
+      function openShareDialog() {
+        if (items.length === 0) {
+          showToast("Lägg till minst en vara innan du delar listan.");
+          return;
+        }
+        const base = window.location.href.split("#")[0];
+        const shareUrl = base + "#lista=" + encodeShareList(items);
+        shareUrlInput.value = shareUrl;
+
+        const svg = generateQrSvg(shareUrl);
+        if (svg) {
+          qrBoxEl.replaceChildren(svg);
+          qrBoxEl.hidden = false;
+          qrCaptionEl.textContent = "Skanna QR-koden med mobilkameran för att öppna samma sortiment.";
+        } else {
+          qrBoxEl.replaceChildren();
+          qrBoxEl.hidden = true;
+          qrCaptionEl.textContent = "Listan är för stor för QR-kod. Använd Kopiera länk nedan.";
+        }
+
+        shareDialog.showModal();
+      }
+
+      document.getElementById("open-share-btn").addEventListener("click", openShareDialog);
+      document.getElementById("close-share-btn").addEventListener("click", () => shareDialog.close());
+      document.getElementById("close-share-x").addEventListener("click", () => shareDialog.close());
+      shareDialog.addEventListener("close", () => {
+        shareDialog.returnValue = "";
+      });
+
+      // Copy button logic (Invoker Commands + click fallback + Async Clipboard + legacyCopy fallback)
+      const copyTimers = new WeakMap();
+      let lastCopyMessage = "";
+
+      function legacyCopy(text) {
+        const previousFocus = document.activeElement;
+        const field = Object.assign(document.createElement("textarea"), { value: text });
+        field.setAttribute("readonly", "");
+        field.style.cssText = "position:fixed;inset-block-start:0;opacity:0";
+        document.body.append(field);
+        field.select();
+        try {
+          return document.execCommand("copy");
+        } finally {
+          field.remove();
+          previousFocus?.focus({ preventScroll: true });
+        }
+      }
+
+      function reportCopy(button, ok) {
+        const tip = button.nextElementSibling;
+        clearTimeout(copyTimers.get(button));
+        button.removeAttribute("data-copied");
+        button.removeAttribute("data-failed");
+
+        let message = ok ? "Kopierad!" : "Kunde inte kopiera";
+        if (message === lastCopyMessage) message += "\u00A0";
+        lastCopyMessage = message;
+
+        tip.textContent = "";
+        void button.offsetWidth;
+        button.setAttribute(ok ? "data-copied" : "data-failed", "");
+        requestAnimationFrame(() => {
+          tip.textContent = message;
+        });
+
+        copyTimers.set(button, setTimeout(() => {
+          button.removeAttribute("data-copied");
+          button.removeAttribute("data-failed");
+          tip.textContent = "";
+        }, 2000));
+      }
+
+      async function performCopy(button, target) {
+        const text = target.matches("input, textarea") ? target.value : target.innerText.trim();
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          reportCopy(button, true);
+        } catch (err) {
+          if (legacyCopy(text)) {
+            reportCopy(button, true);
+          } else {
+            reportCopy(button, false);
+          }
+        }
+      }
+
+      if ("CommandEvent" in window) {
+        document.addEventListener("command", (event) => {
+          if (event.command === "--copy") {
+            performCopy(event.source, event.target);
+          }
+        }, true);
+      } else {
+        document.addEventListener("click", (event) => {
+          if (event.defaultPrevented) return;
+          const button = event.target.closest('button[command="--copy"]');
+          if (!button) return;
+          const target = document.getElementById(button.getAttribute("commandfor"));
+          if (target) performCopy(button, target);
+        });
+      }
+
+      // PWA Install / Home screen guide
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+
+      installBtn.addEventListener("click", async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          try {
+            await deferredInstallPrompt.userChoice;
+          } catch (e) {}
+          deferredInstallPrompt = null;
+          return;
+        }
+        installDialog.showModal();
+      });
+
+      document.getElementById("close-install-btn").addEventListener("click", () => installDialog.close());
+      document.getElementById("close-install-x").addEventListener("click", () => installDialog.close());
+      installDialog.addEventListener("close", () => {
+        installDialog.returnValue = "";
+      });
+
+      window.addEventListener("hashchange", handleIncomingShareHash);
+
+      // Initial render & share link check
+      renderMenu();
+      handleIncomingShareHash();
+    })();
+  </script>
+</body>
+</html>
