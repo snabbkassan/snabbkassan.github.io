@@ -1,7 +1,7 @@
 # TODO: Snabbkassan
 
 ## TODO
-5. Visa totalsumman för försäljningen på den här enheten och lägg till en diskret knapp för att rensa den. Avslutade köp sparas redan lokalt via **Betalad och klar!**
+5. Visa totalsumman för försäljningen på den här enheten och lägg till en diskret knapp för att rensa den. Avslutade köp sparas redan lokalt via **Avsluta köp**.
 
 6. Skapa URL snabbkassan.se. Lägg till SEO. Går det att ha enkel tracking bara för att se antal besökare?
 
@@ -27,7 +27,7 @@
 - [x] **Produktkategorier:** Välj Snack, Dricka, Övrigt eller ingen kategori. Sortimentet grupperas vid behov och kategorierna följer med i sparade och delade listor.
 - [x] **Sortering:** Dra och släpp varor i redigeringsläget, även mellan kategorier. Ordningen sparas och följer med vid delning.
 - [x] **Redigeringsläge:** Ändra pris genom att trycka på det, lägg till produkter i en vald kategori och använd tydligare ikoner för redigering och delning.
-- [x] **Avsluta köp:** **Betalad och klar!** sparar varor, antal och summa lokalt och rensar sedan beställningen. **Rensa** kastar bort den utan att spara. Visning och rensning av försäljning återstår under TODO 5.
+- [x] **Avsluta köp:** **Avsluta köp** sparar varor, antal och summa lokalt och rensar sedan beställningen. **Rensa** kastar bort den utan att spara. Visning och rensning av försäljning återstår under TODO 5.
 
 ### 1. Färre startprodukter & hantering av eget sortiment
 - [x] **Minska startlistan till 2–3 exempelprodukter** (t.ex. `Korv med bröd` 20 kr, `Kaffe` 20 kr, `Läsk` 15 kr) så att appen känns ren och redo att anpassas för vilken kiosk som helst.

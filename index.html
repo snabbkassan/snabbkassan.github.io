@@ -118,6 +118,7 @@
     .checkout-actions { display: flex; align-items: center; justify-content: flex-end; gap: 11px; flex-wrap: nowrap; }
     .btn-paid { display: inline-flex; align-items: center; gap: 5px; background: var(--primary); color: #fff; border: 0; border-radius: 10px; padding: 12px 14px; font-size: 1rem; font-weight: 700; cursor: pointer; }
     .btn-paid:active { background: var(--primary-dark); }
+    .btn-paid:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-paid svg, .btn-clear svg { flex-shrink: 0; }
     .btn-paid[hidden], .checkout-actions[hidden], .sum-block[hidden], .toolbar[hidden], .btn-secondary-link[hidden] { display: none; }
     .edit-product-count { color: #fff; font-weight: 700; }
@@ -199,16 +200,8 @@
       color: #ffffff;
     }
 
-    .status-toast {
-      background: #ecfdf5;
-      border: 1px solid #86efac;
-      color: #166534;
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      margin-bottom: 10px;
-    }
+    .status-toast { position: fixed; z-index: 200; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 8px); opacity: 0; transition: opacity 200ms ease, transform 200ms ease; background: #166534; color: #fff; padding: 10px 18px; border-radius: 10px; font-size: 0.9rem; font-weight: 700; box-shadow: var(--shadow); pointer-events: none; text-align: center; max-width: calc(100vw - 32px); }
+    .status-toast.visible { opacity: 1; transform: translate(-50%, 0); }
 
     .item-list {
       display: flex;
@@ -828,6 +821,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
+      .status-toast { transition: none; transform: translate(-50%, 0); }
       .tip {
         transition: opacity 0.05s linear;
       }
@@ -886,7 +880,7 @@
     <span class="edit-product-count" id="edit-product-count" hidden></span>
     <div class="checkout-actions" id="top-sale-actions">
       <button type="button" class="btn-clear" id="top-clear-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Rensa</button>
-      <button type="button" class="btn-paid" id="top-paid-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Betalad och klar!</button>
+      <button type="button" class="btn-paid" id="top-paid-btn" disabled><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Avsluta köp</button>
     </div>
     <button type="button" class="btn-paid" id="save-catalog-btn" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3h2z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></svg>Spara sortiment</button>
   </header>
@@ -901,8 +895,6 @@
         <button type="button" class="btn-tool btn-tool-add" id="open-add-btn">+ Lägg till produkt</button>
       </div>
     </div>
-
-    <div class="status-toast" id="status-toast" role="status" hidden></div>
 
     <div id="menu-container"></div>
 
@@ -919,7 +911,7 @@
         </div>
         <div class="checkout-actions">
           <button type="button" class="btn-clear" id="bottom-clear-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Rensa</button>
-          <button type="button" class="btn-paid" id="bottom-paid-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Betalad och klar!</button>
+          <button type="button" class="btn-paid" id="bottom-paid-btn" disabled><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Avsluta köp</button>
         </div>
       </div>
       <div class="receipt-list" id="receipt-list">
@@ -932,6 +924,7 @@
     </footer>
     <p class="local-info">Snabbkassan är lokal och molnfri. Helt utan konton och obegripliga personuppgiftspolicys. <button type="button" id="open-about-btn" aria-haspopup="dialog">Läs mer här</button>.</p>
   </main>
+  <div class="status-toast" id="status-toast" role="status" hidden></div>
 
   <!-- Dialog: Lägg till vara -->
   <dialog id="add-item-dialog" closedby="any" aria-labelledby="add-item-title">
@@ -1162,7 +1155,8 @@
         try {
           const serialized = items.map(({ id, name, price, category }) => ({ id, name, price, category: normalizeCategory(category) }));
           localStorage.setItem(STORAGE_KEY, JSON.stringify(serialized));
-        } catch (e) {}
+          return true;
+        } catch (e) { return false; }
       }
 
       let items = loadItems();
@@ -1219,15 +1213,22 @@
       const confirmOkBtn = document.getElementById("confirm-ok-btn");
 
       let toastTimer = null;
+      let toastHideTimer = null;
+      let toastFrame = null;
       function showToast(text) {
         if (!text) return;
         clearTimeout(toastTimer);
+        clearTimeout(toastHideTimer);
+        cancelAnimationFrame(toastFrame);
         statusToastEl.textContent = text;
         statusToastEl.hidden = false;
+        toastFrame = requestAnimationFrame(() => {
+          toastFrame = requestAnimationFrame(() => statusToastEl.classList.add("visible"));
+        });
         toastTimer = setTimeout(() => {
-          statusToastEl.hidden = true;
-          statusToastEl.textContent = "";
-        }, 4000);
+          statusToastEl.classList.remove("visible");
+          toastHideTimer = setTimeout(() => { statusToastEl.hidden = true; statusToastEl.textContent = ""; }, 200);
+        }, 2500);
       }
 
       // Light-dismiss fallback for browsers without <dialog closedby="any">
@@ -1651,6 +1652,8 @@
         topTotalEl.textContent = formattedSum;
         bottomTotalEl.textContent = formattedSum;
         topCountEl.textContent = totalQty === 1 ? "1 vara vald" : totalQty + " varor valda";
+        document.getElementById("top-paid-btn").disabled = totalQty === 0;
+        document.getElementById("bottom-paid-btn").disabled = totalQty === 0;
 
         if (lines.length === 0) {
           const empty = document.createElement("div");
@@ -1690,6 +1693,7 @@
           return;
         }
         clearOrder();
+        showToast("Betalt och klart!");
       }
 
       document.getElementById("top-clear-btn").addEventListener("click", clearOrder);
@@ -1702,8 +1706,13 @@
         renderMenu();
       });
       document.getElementById("save-catalog-btn").addEventListener("click", () => {
+        if (!saveItems()) {
+          alert("Sortimentet kunde inte sparas på enheten. Försök igen innan du lämnar sidan.");
+          return;
+        }
         isEditMode = false;
         renderMenu();
+        showToast("Sortiment sparat");
       });
 
       // Add Product Dialog
@@ -1739,9 +1748,14 @@
         }
         const price = normalizePrice(newItemPriceInput.value);
         items.push({ id: createId(), name, price, category: newItemCategoryInput.value, qty: 0 });
-        saveItems();
+        if (!saveItems()) {
+          items.pop();
+          alert("Produkten kunde inte sparas på enheten. Försök igen.");
+          return;
+        }
         renderMenu();
         addItemDialog.close();
+        showToast(`${name} har lagts till i sortimentet`);
       });
 
       addItemDialog.addEventListener("close", () => {
