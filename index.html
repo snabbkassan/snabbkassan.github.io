@@ -233,7 +233,7 @@
     .item-card.drag-preview { position: fixed; z-index: 1000; margin: 0; pointer-events: none; border: 2px dashed #6b7280; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); }
     .drop-zone { min-height: 52px; background: #e5e7eb; border-radius: 12px; padding: 8px; }
     .drop-placeholder { display: flex; align-items: center; justify-content: center; padding: 10px; border-radius: 12px; background: #d1d5db; color: #374151; text-align: center; font-size: 0.85rem; font-weight: 600; }
-    .add-category-item { align-self: center; border: 1px solid #d1d5db; border-radius: 9px; background: #f3f4f6; color: #374151; font-size: 0.85rem; font-weight: 600; padding: 7px 11px; min-height: 36px; cursor: pointer; }
+    .add-category-item { align-self: flex-start; border: 1px solid #d1d5db; border-radius: 9px; background: #f3f4f6; color: #374151; font-size: 0.85rem; font-weight: 600; padding: 7px 11px; min-height: 36px; cursor: pointer; }
     .add-category-item:active { transform: scale(0.97); }
     .price-display { font-weight: 700; white-space: nowrap; }
     button.price-display { border: 1px dashed #9ca3af; border-radius: 8px; background: #f9fafb; padding: 8px; cursor: pointer; }
@@ -511,12 +511,15 @@
     .footer-actions {
       margin-top: 16px;
       display: flex;
-      justify-content: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
     }
 
     .footer-actions[hidden] { display: none; }
+
+    @media (max-width: 430px) {
+      .footer-actions > button { flex: 1 1 0; justify-content: center; padding-left: 6px; padding-right: 6px; font-size: 0.8rem; }
+    }
 
     .local-info { text-align: center; color: var(--muted); font-size: 0.85rem; font-style: italic; line-height: 1.5; margin: 18px 0 0; }
     .local-info button { border: 0; padding: 0; background: none; color: #1d4ed8; font: inherit; text-decoration: underline; cursor: pointer; }
@@ -960,6 +963,7 @@
 
     <footer class="footer-actions" hidden>
       <button type="button" class="btn-secondary-link" id="reset-defaults-btn" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6"/></svg>Rensa sortiment</button>
+      <button type="button" class="btn-paid" id="save-catalog-footer-btn" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3h2z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></svg>Spara ändringar</button>
     </footer>
     <p class="local-info">Snabbkassan är lokal och molnfri. Helt utan konton och obegripliga personuppgiftspolicys. <button type="button" id="open-about-btn" aria-haspopup="dialog">Läs mer här</button>.</p>
   </main>
@@ -1514,6 +1518,7 @@
         document.getElementById("top-sale-actions").hidden = isEditMode;
         document.getElementById("save-catalog-btn").hidden = !isEditMode;
         document.getElementById("reset-defaults-btn").hidden = !isEditMode;
+        document.getElementById("save-catalog-footer-btn").hidden = !isEditMode;
         document.querySelector(".footer-actions").hidden = !isEditMode;
         const editCount = document.getElementById("edit-product-count");
         editCount.hidden = !isEditMode;
@@ -1877,7 +1882,7 @@
         isEditMode = true;
         renderMenu();
       });
-      document.getElementById("save-catalog-btn").addEventListener("click", () => {
+      function saveCatalogChanges() {
         if (!saveItems()) {
           alert("Sortimentet kunde inte sparas på enheten. Försök igen innan du lämnar sidan.");
           return;
@@ -1885,7 +1890,9 @@
         isEditMode = false;
         renderMenu();
         showToast("Sortiment sparat");
-      });
+      }
+      document.getElementById("save-catalog-btn").addEventListener("click", saveCatalogChanges);
+      document.getElementById("save-catalog-footer-btn").addEventListener("click", saveCatalogChanges);
 
       // Add Product Dialog
       function openAddDialog(category = "") {
