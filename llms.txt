@@ -1,0 +1,26 @@
+# Snabbkassan
+
+> Enkel, gratis och mobilanpassad kiosk-kassa direkt i webbläsaren för föreningar, idrottslag, skolklasser, cuper och loppisar.
+
+Snabbkassan ([https://snabbkassan.se/](https://snabbkassan.se/)) är en svensk webbapp (kassaapp / POS) utan konton, inloggning, avgifter eller molnlagring. Den är byggd för att snabbt räkna ihop kundens totalbelopp på matchdagar, cuper, skolarrangemang, caféer, marknader och loppisar.
+
+## Funktioner
+
+- **Snabbt kassaflöde:** Tryck på en vara för att lägga till (+1), minska med minusknappen och se totalsumman direkt både överst och i kvittosammanfattningen.
+- **Eget sortiment och kategorier:** Lägg till och ta bort produkter, ändra priser direkt på plats, gruppera i kategorier (Snack, Dricka, Övrigt) och sortera med dra och släpp.
+- **Dela via QR-kod och länk:** Skapa en ögonblicksbild av sortimentet i URL-hashen (`#lista=...`) med inbyggd QR-kod så att kollegor i kiosken snabbt får samma produkter och priser utan konto.
+- **Lokal försäljningssummering:** Spara avslutade köp lokalt på enheten och se total försäljning samt antal och summa per produkt.
+- **Hemskärmsläge:** Kan sparas på mobilens hemskärm (iOS Safari och Android Chrome) som en app utan adressfält.
+
+## Integritet och teknik
+
+- **Pris:** Helt gratis att använda.
+- **Betalningar:** Snabbkassan är ingen betaltjänst och hanterar inga pengar – den hjälper enbart till med summering och lokal försäljningsuppföljning. Betalning tas emot separat, t.ex. via Swish, kontanter eller kortterminal.
+- **Konto & moln:** Inga konton, inga lösenord, inga personuppgifter och inga tredjepartstjänster.
+- **Lagring:** Sortiment och försäljning lagras lokalt i webbläsarens `localStorage` på användarens enhet.
+- **Språk & valuta:** Svenska (SEK / kr).
+
+## Länkar
+
+- [Snabbkassan – Officiell webbapp](https://snabbkassan.se/): Starta kassan direkt i webbläsaren.
+- [Sitemap](https://snabbkassan.se/sitemap.xml): XML-sitemap för sökmotorer.
