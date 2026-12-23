@@ -3,6 +3,84 @@ import { generateQrSvg } from "./qr.js";
 const STORAGE_KEY = "snabbkassan_sortiment_v1";
 const SALES_STORAGE_KEY = "snabbkassan_forsaljning_v1";
 
+// GoatCounter event tracking (silent, no cookies, no product/price/hash data)
+const TRACKING_HOSTS = new Set(["snabbkassan.se", "www.snabbkassan.se"]);
+const SESSION_EVENT_PREFIX = "snabbkassan_gc_";
+const sessionEventFallback = new Set();
+
+const INITIAL_REFERRER = (() => {
+  try {
+    return document.referrer || "";
+  } catch (e) {
+    return "";
+  }
+})();
+
+const INITIAL_SRC = (() => {
+  try {
+    return new URLSearchParams(window.location.search).get("src");
+  } catch (e) {
+    return null;
+  }
+})();
+
+function canTrack() {
+  try {
+    return navigator.onLine === true && TRACKING_HOSTS.has(window.location.hostname);
+  } catch (e) {
+    return false;
+  }
+}
+
+function hasSentSessionEvent(name) {
+  const key = SESSION_EVENT_PREFIX + name;
+  try {
+    if (window.sessionStorage.getItem(key) === "1") return true;
+  } catch (e) {}
+  return sessionEventFallback.has(key);
+}
+
+function markSessionEventSent(name) {
+  const key = SESSION_EVENT_PREFIX + name;
+  sessionEventFallback.add(key);
+  try {
+    window.sessionStorage.setItem(key, "1");
+  } catch (e) {}
+}
+
+function sendGoatCounterEvent(path) {
+  try {
+    if (!canTrack() || typeof window.goatcounter?.count !== "function") return false;
+    const data = { path, title: path, event: true };
+    if (INITIAL_REFERRER) data.referrer = INITIAL_REFERRER;
+    window.goatcounter.count(data);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function trackEvent(path) {
+  sendGoatCounterEvent(path);
+}
+
+function trackEventOnce(path, waitForLoad = false) {
+  if (!canTrack() || hasSentSessionEvent(path)) return;
+  if (typeof window.goatcounter?.count === "function") {
+    if (sendGoatCounterEvent(path)) markSessionEventSent(path);
+    return;
+  }
+  if (!waitForLoad) return;
+  try {
+    const gcScript = document.querySelector("script[data-goatcounter]");
+    if (!gcScript) return;
+    gcScript.addEventListener("load", () => {
+      if (!canTrack() || hasSentSessionEvent(path)) return;
+      if (sendGoatCounterEvent(path)) markSessionEventSent(path);
+    }, { once: true });
+  } catch (e) {}
+}
+
 const DEFAULT_ITEMS = [
   { name: "Korv med bröd", price: 20, category: "snack" },
   { name: "Kaffe", price: 20, category: "dricka" },
@@ -289,6 +367,7 @@ document.getElementById("reset-sales-btn").addEventListener("click", () => {
     onConfirm: () => {
       try {
         localStorage.removeItem(SALES_STORAGE_KEY);
+        trackEvent("forsaljning/nollstall");
         openSalesDialog();
       } catch (e) {
         alert("Kunde inte nollställa försäljningen på den här enheten.");
@@ -743,11 +822,19 @@ function completeOrder() {
     return;
   }
   clearOrder();
+  trackEvent("kassa/avsluta-kop");
+  trackEventOnce("kassa/forsta-kop-session");
   showToast("Betalt och klart!");
 }
 
-document.getElementById("top-clear-btn").addEventListener("click", clearOrder);
-document.getElementById("bottom-clear-btn").addEventListener("click", clearOrder);
+function clearOrderByUser() {
+  if (!items.some((item) => item.qty > 0)) return;
+  clearOrder();
+  trackEvent("kassa/rensa");
+}
+
+document.getElementById("top-clear-btn").addEventListener("click", clearOrderByUser);
+document.getElementById("bottom-clear-btn").addEventListener("click", clearOrderByUser);
 document.getElementById("top-paid-btn").addEventListener("click", completeOrder);
 document.getElementById("bottom-paid-btn").addEventListener("click", completeOrder);
 
@@ -760,6 +847,7 @@ function saveCatalogChanges() {
     alert("Sortimentet kunde inte sparas på enheten. Försök igen innan du lämnar sidan.");
     return;
   }
+  trackEventOnce("sortiment/spara");
   isEditMode = false;
   renderMenu();
   showToast("Sortiment sparat");
@@ -805,6 +893,7 @@ addItemForm.addEventListener("submit", (e) => {
     alert("Produkten kunde inte sparas på enheten. Försök igen.");
     return;
   }
+  trackEvent("vara/lagg-till");
   renderMenu();
   addItemDialog.close();
   showToast(`${name} har lagts till i sortimentet`);
@@ -943,15 +1032,60 @@ function listsMatch(a, b) {
   return a.every((item, idx) => item.name === b[idx].name && item.price === b[idx].price && normalizeCategory(item.category) === normalizeCategory(b[idx].category));
 }
 
+function stripSrcFromSearch(search) {
+  try {
+    const params = new URLSearchParams(search);
+    if (!params.has("src")) return search;
+    params.delete("src");
+    const next = params.toString();
+    return next ? "?" + next : "";
+  } catch (e) {
+    return search;
+  }
+}
+
 function clearUrlHash() {
   try {
     history.replaceState(null, "", window.location.pathname + window.location.search);
   } catch (e) {}
 }
 
-function handleIncomingShareHash() {
+function clearSrcParam() {
+  try {
+    const nextSearch = stripSrcFromSearch(window.location.search);
+    if (nextSearch === window.location.search) return;
+    history.replaceState(null, "", window.location.pathname + nextSearch + window.location.hash);
+  } catch (e) {}
+}
+
+function scheduleClearSrcParam() {
+  try {
+    if (!INITIAL_SRC && !new URLSearchParams(window.location.search).has("src")) return;
+    if (document.readyState === "complete") {
+      clearSrcParam();
+    } else {
+      window.addEventListener("load", clearSrcParam, { once: true });
+    }
+  } catch (e) {}
+}
+
+function handleIncomingShareHash(isInitialLoad = false) {
   const shared = decodeShareList(window.location.hash);
-  if (!shared) return;
+  if (!shared) {
+    if (isInitialLoad) scheduleClearSrcParam();
+    return;
+  }
+
+  if (isInitialLoad) {
+    const openEvent =
+      INITIAL_SRC === "qr"
+        ? "dela/oppnad-qr"
+        : INITIAL_SRC === "share"
+          ? "dela/oppnad-share"
+          : "dela/oppnad-lank";
+    trackEventOnce(openEvent, true);
+    scheduleClearSrcParam();
+  }
 
   if (!hasSavedList()) {
     items = shared;
@@ -995,17 +1129,27 @@ function getShareBaseUrl() {
   return window.location.origin + window.location.pathname.replace(/\/index\.html$/, "/");
 }
 
+let currentNativeShareUrl = "";
+
+function buildShareUrl(hash, src = "") {
+  const query = src ? `?src=${encodeURIComponent(src)}` : "";
+  return getShareBaseUrl() + query + hash;
+}
+
 // Share Dialog
 function openShareDialog() {
   if (items.length === 0) {
     showToast("Lägg till minst en vara innan du delar listan.");
     return;
   }
-  const shareUrl = getShareBaseUrl() + "#lista=" + encodeShareList(items);
+  const hash = "#lista=" + encodeShareList(items);
+  const shareUrl = buildShareUrl(hash);
+  const qrShareUrl = buildShareUrl(hash, "qr");
+  currentNativeShareUrl = buildShareUrl(hash, "share");
   shareUrlInput.value = shareUrl;
   shareErrorEl.hidden = true;
 
-  const svg = generateQrSvg(shareUrl);
+  const svg = generateQrSvg(qrShareUrl);
   if (svg) {
     qrBoxEl.replaceChildren(svg);
     qrBoxEl.hidden = false;
@@ -1017,18 +1161,20 @@ function openShareDialog() {
   }
 
   shareDialog.showModal();
+  trackEvent("dela/oppna");
 }
 
 document.getElementById("open-share-btn").addEventListener("click", openShareDialog);
 nativeShareBtn.addEventListener("click", async () => {
   shareErrorEl.hidden = true;
   try {
-    const shareData = { title: "Snabbkassan – sortiment", url: shareUrlInput.value };
+    const shareData = { title: "Snabbkassan – sortiment", url: currentNativeShareUrl || shareUrlInput.value };
     if (!canUseNativeShare() || (navigator.canShare && !navigator.canShare(shareData))) {
       shareErrorEl.textContent = "Delning är inte tillgänglig här. Kopiera länken i stället.";
       shareErrorEl.hidden = false;
       return;
     }
+    trackEvent("dela/systemmeny");
     await navigator.share(shareData);
   } catch (error) {
     if (error.name !== "AbortError") {
@@ -1098,6 +1244,7 @@ function reportCopy(button, ok) {
 async function performCopy(button, target) {
   const text = target.matches("input, textarea") ? target.value : target.innerText.trim();
   if (!text) return;
+  trackEvent("dela/kopiera");
   try {
     await navigator.clipboard.writeText(text);
     reportCopy(button, true);
@@ -1133,10 +1280,13 @@ window.addEventListener("beforeinstallprompt", (e) => {
 });
 
 installBtn.addEventListener("click", async () => {
+  trackEvent("app/spara-oppna");
   if (deferredInstallPrompt) {
     deferredInstallPrompt.prompt();
     try {
-      await deferredInstallPrompt.userChoice;
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice?.outcome === "accepted") trackEvent("app/install-ja");
+      else if (choice?.outcome === "dismissed") trackEvent("app/install-nej");
     } catch (e) {}
     deferredInstallPrompt = null;
     return;
@@ -1150,8 +1300,8 @@ installDialog.addEventListener("close", () => {
   installDialog.returnValue = "";
 });
 
-window.addEventListener("hashchange", handleIncomingShareHash);
+window.addEventListener("hashchange", () => handleIncomingShareHash(false));
 
 // Initial render & share link check
 renderMenu();
-handleIncomingShareHash();
+handleIncomingShareHash(true);
