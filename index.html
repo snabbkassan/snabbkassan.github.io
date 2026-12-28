@@ -22,12 +22,14 @@
   <meta property="og:image" content="https://snabbkassan.se/icon-512.png">
   <meta property="og:image:width" content="512">
   <meta property="og:image:height" content="512">
-  <meta property="og:image:alt" content="Snabbkassan – logotyp med kassaapparat och blixt">
+  <meta property="og:image:alt" content="Snabbkassan – logotyp med blixt, sedlar och kioskvaror">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Snabbkassan – Enkel kiosk-kassa i mobilen">
   <meta name="twitter:description" content="Gratis kiosk-kassa i mobilen för föreningar, idrottslag och skolklasser. Skapa sortiment, räkna ut summan snabbt och dela med QR-kod utan konto.">
   <meta name="twitter:image" content="https://snabbkassan.se/icon-512.png">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
   <link id="app-manifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Snabbkassan%22%2C%22short_name%22%3A%22Snabbkassan%22%2C%22description%22%3A%22Enkel%20och%20snabb%20kiosk-kassa%20direkt%20i%20mobilen%22%2C%22start_url%22%3A%22https%3A%2F%2Fsnabbkassan.se%2F%22%2C%22scope%22%3A%22https%3A%2F%2Fsnabbkassan.se%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f4f6f8%22%2C%22theme_color%22%3A%22%23111827%22%7D">
   <script type="application/ld+json">
@@ -148,8 +150,10 @@
           theme_color: "#111827",
           categories: ["business", "finance", "utilities"],
           icons: [
-            { src: new URL("icon-192.png", baseUrl).href, sizes: "192x192", type: "image/png" },
-            { src: new URL("icon-512.png", baseUrl).href, sizes: "512x512", type: "image/png" },
+            { src: new URL("icon-192.png", baseUrl).href, sizes: "192x192", type: "image/png", purpose: "any" },
+            { src: new URL("icon-192.png", baseUrl).href, sizes: "192x192", type: "image/png", purpose: "maskable" },
+            { src: new URL("icon-512.png", baseUrl).href, sizes: "512x512", type: "image/png", purpose: "any" },
+            { src: new URL("icon-512.png", baseUrl).href, sizes: "512x512", type: "image/png", purpose: "maskable" },
             { src: new URL("favicon.svg", baseUrl).href, sizes: "any", type: "image/svg+xml" }
           ]
         };
@@ -158,18 +162,25 @@
       } catch (e) {}
     })();
   </script>
+  <link rel="preload" href="fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
   <!-- Top Sum Bar -->
   <header class="top-bar">
-    <div class="sum-block" id="top-sale-summary">
-      <span class="sum-label">Att betala</span>
-      <span class="sum-value" id="top-total">0 kr</span>
-      <span class="item-count" id="top-count">0 varor valda</span>
+    <div class="top-bar-left">
+      <div class="top-brand">
+        <img class="top-brand-logo" src="logo-icon.png" alt="" width="62" height="62">
+        <span class="top-brand-text">Snabbkassan.se</span>
+      </div>
+      <div class="sum-block" id="top-sale-summary">
+        <span class="sum-label">Att betala</span>
+        <span class="sum-value" id="top-total">0 kr</span>
+        <span class="item-count" id="top-count">0 varor valda</span>
+      </div>
+      <span class="edit-product-count" id="edit-product-count" hidden></span>
     </div>
-    <span class="edit-product-count" id="edit-product-count" hidden></span>
     <span class="empty-order-hint" id="top-empty-hint">Välj produkter i listan</span>
     <div class="checkout-actions" id="top-sale-actions" hidden>
       <button type="button" class="btn-clear" id="top-clear-btn" disabled><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Rensa</button>
@@ -224,6 +235,9 @@
       <button type="button" class="btn-secondary-link" id="reset-defaults-btn" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6"/></svg>Rensa sortiment</button>
       <button type="button" class="btn-paid" id="save-catalog-footer-btn" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3h2z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></svg>Spara ändringar</button>
     </footer>
+    <div class="bottom-brand">
+      <img class="bottom-brand-logo" src="logo-wordmark.png" alt="snabbkassan.se" width="1000" height="191" loading="lazy">
+    </div>
     <details class="service-info" id="service-info">
       <summary>Om Snabbkassan &amp; vanliga frågor</summary>
       <div class="service-details-body">
@@ -364,7 +378,7 @@
         <h1 class="dialog-title" id="about-title">Om Snabbkassan</h1>
         <button type="submit" class="btn-close-x" aria-label="Stäng">✕</button>
       </div>
-      <p class="dialog-text">Ditt sortiment sparas lokalt i webbläsaren på din enhet, inte i något moln. Du behöver inte något konto, lösenord eller ange personuppgifter. Inga externa tjänster eller tredje parter.</p>
+      <p class="dialog-text">Ditt sortiment sparas lokalt i webbläsaren på din enhet, inte i något moln. Du behöver inte något konto, lösenord eller ange personuppgifter.</p>
       <p class="dialog-text">Varje enhet har sin egen lista och ändringar synkas inte. Med Dela lista kan du spara eller dela en länk med ditt nuvarande sortiment och priser. Vid ändringar behöver du dela en ny länk. Lite jobbigare - men då finns heller inga känsliga uppgifter för illvilliga hackers att sno</p>
       <p class="dialog-text">Om webbläsarens lagrade data rensas kan även sortimentet försvinna. Spara en länk om du vill vara säker på att ha kvar ditt sortiment.</p>
       <div class="dialog-actions"><button type="submit" class="btn btn-primary" autofocus>Stäng</button></div>

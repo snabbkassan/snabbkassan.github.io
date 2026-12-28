@@ -625,7 +625,19 @@ function renderMenu() {
       minusBtn.type = "button";
       minusBtn.className = "btn-minus";
       minusBtn.setAttribute("aria-label", "Minska antal för " + item.name);
-      minusBtn.textContent = "−";
+      const minusIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      minusIcon.setAttribute("width", "15");
+      minusIcon.setAttribute("height", "15");
+      minusIcon.setAttribute("viewBox", "0 0 24 24");
+      minusIcon.setAttribute("fill", "none");
+      minusIcon.setAttribute("stroke", "currentColor");
+      minusIcon.setAttribute("stroke-width", "3");
+      minusIcon.setAttribute("stroke-linecap", "round");
+      minusIcon.setAttribute("aria-hidden", "true");
+      const minusPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      minusPath.setAttribute("d", "M5 12h14");
+      minusIcon.append(minusPath);
+      minusBtn.append(minusIcon);
       minusBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         removeItem(item.id);
